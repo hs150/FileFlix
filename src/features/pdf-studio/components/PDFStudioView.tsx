@@ -170,24 +170,24 @@ export const PDFStudioView: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-red-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">PDF Studio</h1>
-          <p className="text-sm text-neutral-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">PDF Studio</h1>
+          <p className="text-sm text-muted mt-1">
             Merge, split, extract, rotate, and organize PDF documents locally.
           </p>
         </div>
         {(mergeItems.length > 0 || organizeItem) && (
           <button
             onClick={handleReset}
-            className="px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300 w-fit"
+            className="px-3 py-1.5 text-xs font-semibold text-ink hover:text-accent bg-bg border border-line w-fit"
           >
             Reset Files
           </button>
         )}
       </div>
 
-      <div className="flex items-center p-1 bg-neutral-100 border border-neutral-200 w-fit">
+      <div className="flex items-center p-1 bg-surface border border-line w-fit">
         {([
           ['merge', 'Merge PDF Files'],
           ['organize', 'Organize, Rotate & Split'],
@@ -196,7 +196,7 @@ export const PDFStudioView: React.FC = () => {
             key={key}
             onClick={() => switchMode(key)}
             className={`px-4 py-2 text-sm font-bold transition-colors ${
-              mode === key ? 'bg-red-600 text-white' : 'text-neutral-700 hover:text-red-600'
+              mode === key ? 'bg-accent text-white' : 'text-ink hover:text-accent'
             }`}
           >
             {label}
@@ -205,7 +205,7 @@ export const PDFStudioView: React.FC = () => {
       </div>
 
       {error && (
-        <div className="p-4 bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
+        <div className="p-4 bg-surface border border-accent text-sm text-accent font-medium">{error}</div>
       )}
 
       {mode === 'merge' && (
@@ -222,15 +222,15 @@ export const PDFStudioView: React.FC = () => {
             />
           ) : (
             <div className="space-y-6">
-              <div className="bg-white p-6 border border-neutral-200 space-y-4">
-                <div className="flex items-center justify-between border-b border-neutral-200 pb-3">
+              <div className="bg-bg p-6 border border-line space-y-4">
+                <div className="flex items-center justify-between border-b border-line pb-3">
                   <div>
-                    <h2 className="text-base font-bold text-neutral-900">
+                    <h2 className="text-base font-bold text-ink">
                       Files to Merge ({mergeItems.length})
                     </h2>
-                    <span className="text-xs text-neutral-500">Use arrows to change sequence</span>
+                    <span className="text-xs text-muted">Use arrows to change sequence</span>
                   </div>
-                  <label className="px-3 py-1.5 text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 cursor-pointer">
+                  <label className="px-3 py-1.5 text-xs font-semibold bg-surface text-accent border border-line hover:border-accent cursor-pointer">
                     + Add More PDFs
                     <input
                       type="file"
@@ -248,18 +248,13 @@ export const PDFStudioView: React.FC = () => {
                   {mergeItems.map((item, idx) => (
                     <div
                       key={item.id}
-                      className="flex items-center justify-between p-3.5 bg-neutral-50 border border-neutral-200 text-sm"
+                      className="flex items-center justify-between p-3.5 bg-surface text-sm"
                     >
-                      <div className="flex items-center gap-3 truncate">
-                        <span className="w-6 h-6 bg-red-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
-                          {idx + 1}
-                        </span>
-                        <div className="truncate">
-                          <p className="font-semibold text-neutral-900 truncate">{item.name}</p>
-                          <p className="text-xs text-neutral-500">
-                            {item.pageCount} pages • {formatBytes(item.sizeBytes)}
-                          </p>
-                        </div>
+                      <div className="truncate">
+                        <p className="font-semibold text-ink truncate">{item.name}</p>
+                        <p className="text-xs font-mono tabular-nums text-muted">
+                          {item.pageCount} pages • {formatBytes(item.sizeBytes)}
+                        </p>
                       </div>
 
                       <div className="flex items-center gap-1.5 flex-shrink-0">
@@ -267,7 +262,7 @@ export const PDFStudioView: React.FC = () => {
                           type="button"
                           disabled={idx === 0}
                           onClick={() => moveMergeItem(idx, 'up')}
-                          className="px-2 py-1 border border-neutral-300 bg-white text-xs font-bold text-neutral-700 hover:border-red-600 disabled:opacity-30"
+                          className="px-2 py-1 border border-line bg-bg text-xs font-bold text-ink hover:border-accent disabled:opacity-30"
                           title="Move up"
                         >
                           ↑
@@ -276,7 +271,7 @@ export const PDFStudioView: React.FC = () => {
                           type="button"
                           disabled={idx === mergeItems.length - 1}
                           onClick={() => moveMergeItem(idx, 'down')}
-                          className="px-2 py-1 border border-neutral-300 bg-white text-xs font-bold text-neutral-700 hover:border-red-600 disabled:opacity-30"
+                          className="px-2 py-1 border border-line bg-bg text-xs font-bold text-ink hover:border-accent disabled:opacity-30"
                           title="Move down"
                         >
                           ↓
@@ -284,7 +279,7 @@ export const PDFStudioView: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setMergeItems((prev) => prev.filter((_, i) => i !== idx))}
-                          className="px-2 py-1 border border-red-200 bg-red-50 text-xs font-bold text-red-700 hover:bg-red-100 ml-1"
+                          className="px-2 py-1 border border-line bg-bg text-xs font-bold text-accent hover:border-accent ml-1"
                           title="Remove file"
                         >
                           Remove
@@ -298,7 +293,7 @@ export const PDFStudioView: React.FC = () => {
                   type="button"
                   disabled={isProcessing || mergeItems.length < 2}
                   onClick={handleExecuteMerge}
-                  className="w-full py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
+                  className="w-full py-3.5 px-4 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-bold text-sm transition-colors"
                 >
                   {isProcessing
                     ? 'Merging and Validating in Browser...'
@@ -307,10 +302,10 @@ export const PDFStudioView: React.FC = () => {
               </div>
 
               {result && (
-                <div className="bg-white p-6 border border-red-200 space-y-4">
+                <div className="bg-bg p-6 border border-accent space-y-4">
                   <div>
-                    <h3 className="text-base font-bold text-neutral-900">PDF Merge Successful &amp; Verified</h3>
-                    <p className="text-xs text-neutral-600">
+                    <h3 className="text-base font-bold text-ink">PDF Merge Successful &amp; Verified</h3>
+                    <p className="text-xs font-mono tabular-nums text-muted">
                       Output verified with {result.pageCount} pages • {formatBytes(result.sizeBytes)} • processed in {result.processingTimeMs} ms
                     </p>
                   </div>
@@ -318,14 +313,14 @@ export const PDFStudioView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="flex-1 py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-bold text-sm"
+                      className="flex-1 py-3 px-6 bg-accent hover:bg-accent-hover text-white font-bold text-sm"
                     >
                       Download Merged PDF
                     </button>
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="py-3 px-4 border border-neutral-300 hover:border-red-600 text-neutral-800 font-medium text-sm"
+                      className="py-3 px-4 border border-line hover:border-accent text-ink font-medium text-sm"
                     >
                       Start New Operation
                     </button>
@@ -350,11 +345,11 @@ export const PDFStudioView: React.FC = () => {
             />
           ) : (
             <div className="space-y-6">
-              <div className="bg-white p-5 border border-neutral-200 space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 pb-3">
+              <div className="bg-bg p-5 border border-line space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line pb-3">
                   <div className="flex items-center gap-2 truncate">
-                    <span className="font-bold text-neutral-900 text-sm truncate">{organizeItem.name}</span>
-                    <span className="text-xs text-neutral-500 flex-shrink-0">
+                    <span className="font-bold text-ink text-sm truncate">{organizeItem.name}</span>
+                    <span className="text-xs font-mono tabular-nums text-muted flex-shrink-0">
                       ({pages.length} Pages • {formatBytes(organizeItem.sizeBytes)})
                     </span>
                   </div>
@@ -363,21 +358,21 @@ export const PDFStudioView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => rotateAllPages(90)}
-                      className="px-2.5 py-1 text-xs font-semibold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100"
+                      className="px-2.5 py-1 text-xs font-semibold bg-surface text-accent border border-line hover:border-accent"
                     >
                       Rotate All (+90°)
                     </button>
                     <button
                       type="button"
                       onClick={() => setPages((p) => p.map((item) => ({ ...item, selected: true })))}
-                      className="px-2.5 py-1 text-xs font-semibold bg-white border border-neutral-300 hover:border-red-600 text-neutral-800"
+                      className="px-2.5 py-1 text-xs font-semibold bg-bg border border-line hover:border-accent text-ink"
                     >
                       Select All
                     </button>
                     <button
                       type="button"
                       onClick={() => setPages((p) => p.map((item) => ({ ...item, selected: false })))}
-                      className="px-2.5 py-1 text-xs font-semibold bg-white border border-neutral-300 hover:border-red-600 text-neutral-800"
+                      className="px-2.5 py-1 text-xs font-semibold bg-bg border border-line hover:border-accent text-ink"
                     >
                       Deselect All
                     </button>
@@ -390,24 +385,26 @@ export const PDFStudioView: React.FC = () => {
                       key={`page-${page.originalIndex}-${index}`}
                       className={`flex flex-col items-center p-3 border transition-colors ${
                         page.selected
-                          ? 'border-red-600 bg-red-50/30'
-                          : 'border-neutral-200 bg-neutral-50 opacity-60'
+                          ? 'border-accent bg-bg'
+                          : 'border-line bg-surface'
                       }`}
                     >
                       <div className="w-full flex items-center justify-between mb-2">
-                        <label className="flex items-center gap-1.5 text-xs font-bold text-neutral-900 cursor-pointer">
+                        <label className="flex items-center gap-1.5 text-xs font-bold text-ink cursor-pointer">
                           <input
                             type="checkbox"
                             checked={page.selected}
                             onChange={() => togglePageSelection(index)}
-                            className="w-3.5 h-3.5 accent-red-600 cursor-pointer"
+                            className="w-3.5 h-3.5 accent-accent cursor-pointer"
                           />
                           <span>Page {page.originalIndex + 1}</span>
                         </label>
-                        <span className="text-[10px] font-bold text-neutral-600">#{index + 1}</span>
+                        <span className="font-mono text-[10px] font-bold text-muted">
+                          {page.selected ? 'KEEP' : 'SKIP'}
+                        </span>
                       </div>
 
-                      <div className="relative w-full flex items-center justify-center p-2 bg-white border border-neutral-200 overflow-hidden my-1 min-h-[155px]">
+                      <div className="relative w-full flex items-center justify-center p-2 bg-bg border border-line overflow-hidden my-1 min-h-[155px]">
                         <div style={{ transform: `rotate(${page.rotation}deg)` }} className="transition-transform duration-150">
                           <PDFPageThumbnail
                             thumbnailService={thumbnailService}
@@ -419,12 +416,12 @@ export const PDFStudioView: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="w-full flex items-center justify-between pt-2 border-t border-neutral-200 mt-1 text-[10px]">
+                      <div className="w-full flex items-center justify-between pt-2 border-t border-line mt-1 text-[10px]">
                         <div className="flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => rotatePage(index, -90)}
-                            className="px-1.5 py-0.5 border border-neutral-300 bg-white hover:border-red-600 text-neutral-700 font-semibold"
+                            className="px-1.5 py-0.5 border border-line bg-bg hover:border-accent text-ink font-semibold"
                             title="Rotate Left 90°"
                           >
                             -90°
@@ -432,19 +429,19 @@ export const PDFStudioView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => rotatePage(index, 90)}
-                            className="px-1.5 py-0.5 border border-neutral-300 bg-white hover:border-red-600 text-neutral-700 font-semibold"
+                            className="px-1.5 py-0.5 border border-line bg-bg hover:border-accent text-ink font-semibold"
                             title="Rotate Right 90°"
                           >
                             +90°
                           </button>
                         </div>
-                        <span className="font-semibold text-neutral-600">{page.rotation}°</span>
+                        <span className="font-mono font-semibold text-muted">{page.rotation}°</span>
                         <div className="flex items-center gap-0.5">
                           <button
                             type="button"
                             disabled={index === 0}
                             onClick={() => movePage(index, 'left')}
-                            className="px-1 py-0.5 hover:bg-neutral-200 text-neutral-700 disabled:opacity-30 font-bold"
+                            className="px-1 py-0.5 hover:bg-surface text-ink disabled:opacity-30 font-bold"
                             title="Move earlier"
                           >
                             ←
@@ -453,7 +450,7 @@ export const PDFStudioView: React.FC = () => {
                             type="button"
                             disabled={index === pages.length - 1}
                             onClick={() => movePage(index, 'right')}
-                            className="px-1 py-0.5 hover:bg-neutral-200 text-neutral-700 disabled:opacity-30 font-bold"
+                            className="px-1 py-0.5 hover:bg-surface text-ink disabled:opacity-30 font-bold"
                             title="Move later"
                           >
                             →
@@ -461,7 +458,7 @@ export const PDFStudioView: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setPages((prev) => prev.filter((_, i) => i !== index))}
-                            className="px-1 py-0.5 hover:bg-red-100 text-red-600 font-bold"
+                            className="px-1 py-0.5 hover:bg-surface text-accent font-bold"
                             title="Remove Page"
                           >
                             ×
@@ -472,12 +469,12 @@ export const PDFStudioView: React.FC = () => {
                   ))}
                 </div>
 
-                <div className="pt-4 border-t border-neutral-200">
+                <div className="pt-4 border-t border-line">
                   <button
                     type="button"
                     disabled={isProcessing || selectedCount === 0}
                     onClick={handleExecuteOrganize}
-                    className="w-full py-3.5 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
+                    className="w-full py-3.5 px-4 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-bold text-sm transition-colors"
                   >
                     {isProcessing
                       ? 'Processing & Validating in Browser...'
@@ -487,10 +484,10 @@ export const PDFStudioView: React.FC = () => {
               </div>
 
               {result && (
-                <div className="bg-white p-6 border border-red-200 space-y-4">
+                <div className="bg-bg p-6 border border-accent space-y-4">
                   <div>
-                    <h3 className="text-base font-bold text-neutral-900">Exported PDF Generated &amp; Verified</h3>
-                    <p className="text-xs text-neutral-600">
+                    <h3 className="text-base font-bold text-ink">Exported PDF Generated &amp; Verified</h3>
+                    <p className="text-xs font-mono tabular-nums text-muted">
                       Output contains {result.pageCount} pages • {formatBytes(result.sizeBytes)} • processed in {result.processingTimeMs} ms
                     </p>
                   </div>
@@ -498,14 +495,14 @@ export const PDFStudioView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="flex-1 py-3 px-6 bg-red-600 hover:bg-red-700 text-white font-bold text-sm"
+                      className="flex-1 py-3 px-6 bg-accent hover:bg-accent-hover text-white font-bold text-sm"
                     >
                       Download Organized PDF
                     </button>
                     <button
                       type="button"
                       onClick={handleReset}
-                      className="py-3 px-4 border border-neutral-300 hover:border-red-600 text-neutral-800 font-medium text-sm"
+                      className="py-3 px-4 border border-line hover:border-accent text-ink font-medium text-sm"
                     >
                       Process Another Document
                     </button>

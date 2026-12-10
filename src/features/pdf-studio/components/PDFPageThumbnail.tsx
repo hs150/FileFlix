@@ -103,14 +103,14 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
       }}
     >
       {status === 'loading' && (
-        <div className="w-full h-full flex items-center justify-center bg-neutral-50 border border-neutral-200 text-red-600 p-2">
-          <span className="text-[10px] font-semibold">Loading...</span>
+        <div className="w-full h-full flex items-center justify-center bg-surface text-accent p-2">
+          <span className="font-mono text-[10px] font-semibold">Loading...</span>
         </div>
       )}
 
       {status === 'idle' && (
-        <div className="w-full h-full flex items-center justify-center bg-neutral-50 border border-neutral-200 text-neutral-400 p-2">
-          <span className="text-[10px] font-medium">Page {pageNumber}</span>
+        <div className="w-full h-full flex items-center justify-center bg-surface text-muted p-2">
+          <span className="font-mono text-[10px] font-medium">P.{pageNumber}</span>
         </div>
       )}
 
@@ -125,8 +125,8 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
       )}
 
       {status === 'error' && (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 border border-red-200 text-red-700 p-2 text-center">
-          <span className="text-[9px] font-semibold">Preview error</span>
+        <div className="w-full h-full flex flex-col items-center justify-center bg-surface border border-accent text-accent p-2 text-center">
+          <span className="text-[10px] font-semibold">Preview error</span>
           <button
             type="button"
             onClick={() => {
@@ -140,7 +140,7 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
                 })
                 .catch(() => setStatus('error'));
             }}
-            className="mt-1 text-[9px] underline text-red-600"
+            className="mt-1 text-[10px] underline text-accent"
           >
             Retry
           </button>

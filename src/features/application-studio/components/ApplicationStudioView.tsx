@@ -10,10 +10,10 @@ import { ApplicationResult, processApplicationImage } from '../lib/application-p
 import { FittingMode, CheckStatus } from '../types';
 
 const STATUS_BADGE_MAP: Record<CheckStatus, { label: string; cls: string }> = {
-  TECHNICAL_PASS: { label: 'Pass', cls: 'text-red-700' },
-  TECHNICAL_FAIL: { label: 'Fail', cls: 'text-red-600 underline' },
-  NOT_SPECIFIED: { label: 'Not Specified', cls: 'text-neutral-600' },
-  UNVERIFIED_VISUAL: { label: 'Unverified Visual', cls: 'text-neutral-700' },
+  TECHNICAL_PASS: { label: 'Pass', cls: 'text-ink' },
+  TECHNICAL_FAIL: { label: 'Fail', cls: 'text-accent underline' },
+  NOT_SPECIFIED: { label: 'Not Specified', cls: 'text-muted' },
+  UNVERIFIED_VISUAL: { label: 'Unverified Visual', cls: 'text-muted' },
 };
 
 export const ApplicationStudioView: React.FC = () => {
@@ -128,27 +128,27 @@ export const ApplicationStudioView: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-red-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-5">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-neutral-900">Application Studio</h1>
-          <p className="text-sm text-neutral-600 mt-1 max-w-2xl">
+          <h1 className="text-3xl font-bold tracking-tight text-ink">Application Studio</h1>
+          <p className="text-sm text-muted mt-1 max-w-2xl">
             Prepare photographs and signatures against verified official requirements. Validates technical boundaries, separates official rules from visual checks, and preserves original images.
           </p>
         </div>
-        <Link href="/image-studio" className="text-xs font-semibold text-red-600 hover:underline">
+        <Link href="/image-studio" className="text-xs font-semibold text-accent hover:underline">
           Switch to Freeform Image Studio &rarr;
         </Link>
       </div>
 
-      <div className="bg-white border border-neutral-200 p-6 space-y-6">
+      <div className="bg-bg border border-line p-6 space-y-6">
         <div>
-          <label className="block text-sm font-bold text-neutral-900 mb-2">
+          <label className="block text-sm font-bold text-ink mb-2">
             Select Official Application Profile
           </label>
           <select
             value={selectedPresetId}
             onChange={(e) => handlePresetChange(e.target.value)}
-            className="w-full bg-white border border-neutral-300 px-4 py-3 text-sm font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="w-full bg-bg border border-line px-4 py-3 text-sm font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           >
             <optgroup label="Passports & Visas">
               <option value="us-visa-ds160">U.S. Visa (Form DS-160) — 600×600 to 1200×1200 px, ≤240 KB</option>
@@ -167,21 +167,21 @@ export const ApplicationStudioView: React.FC = () => {
           </select>
         </div>
 
-        <div className="bg-red-50/30 p-5 border border-red-200 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-red-200 pb-3">
+        <div className="bg-surface p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-line pb-3">
             <div>
-              <span className="text-xs font-semibold text-neutral-600 uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-muted uppercase tracking-wider block">
                 {activePreset.country} • {activePreset.issuingAuthority}
                 {activePreset.mode === 'checker-only' ? ' • Checker-Only Mode' : ''}
               </span>
-              <div className="text-sm font-bold text-neutral-900 mt-0.5">{activePreset.applicationName}</div>
+              <div className="text-sm font-bold text-ink mt-0.5">{activePreset.applicationName}</div>
             </div>
             {activePreset.officialSourceUrl && (
               <a
                 href={activePreset.officialSourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-xs font-semibold text-red-600 hover:underline bg-white px-3 py-1.5 border border-red-200 w-fit"
+                className="text-xs font-semibold text-accent hover:underline bg-bg px-3 py-1.5 border border-line w-fit"
               >
                 Official Primary Source &rarr;
               </a>
@@ -190,53 +190,53 @@ export const ApplicationStudioView: React.FC = () => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
-              <span className="text-neutral-500 block">Mandatory Pixel Dimensions</span>
-              <span className="font-bold text-neutral-900 text-sm">
+              <span className="text-muted block">Mandatory Pixel Dimensions</span>
+              <span className="font-mono tabular-nums font-bold text-ink text-sm">
                 {activePreset.pixelDimensions.isSpecified
                   ? activePreset.pixelDimensions.officialDescription
                   : 'Official requirement not specified'}
               </span>
               {activePreset.aspectRatio.isSpecified && (
-                <span className="text-neutral-600 block text-[11px] mt-0.5">
+                <span className="text-muted block text-[11px] mt-0.5">
                   Aspect ratio: {activePreset.aspectRatio.description}
                 </span>
               )}
             </div>
             <div>
-              <span className="text-neutral-500 block">Physical Dimensions</span>
-              <span className="font-bold text-neutral-900 text-sm">
+              <span className="text-muted block">Physical Dimensions</span>
+              <span className="font-mono tabular-nums font-bold text-ink text-sm">
                 {activePreset.physicalDimensions?.isSpecified
                   ? activePreset.physicalDimensions.officialDescription
                   : 'Not specified'}
               </span>
             </div>
             <div>
-              <span className="text-neutral-500 block">Allowed File Size</span>
-              <span className="font-bold text-neutral-900 text-sm">{activePreset.fileSize.officialDescription}</span>
+              <span className="text-muted block">Allowed File Size</span>
+              <span className="font-mono tabular-nums font-bold text-ink text-sm">{activePreset.fileSize.officialDescription}</span>
             </div>
             <div>
-              <span className="text-neutral-500 block">Rule Verification</span>
-              <span className="font-semibold text-red-700 block mt-0.5">
+              <span className="text-muted block">Rule Verification</span>
+              <span className="font-mono font-semibold text-accent block mt-0.5">
                 Verified {activePreset.verificationDate}
               </span>
             </div>
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-red-200 text-xs">
+          <div className="space-y-2 pt-2 border-t border-line text-xs">
             {activePreset.warningNotice && (
-              <div className="bg-red-50 text-red-800 p-3 border border-red-200">{activePreset.warningNotice}</div>
+              <div className="bg-bg text-accent p-3 border border-accent font-medium">{activePreset.warningNotice}</div>
             )}
-            <div className="text-[11px] text-neutral-700 bg-white p-3 border border-neutral-200">
-              <strong className="text-neutral-900">Official Scope &amp; Limitations: </strong>
+            <div className="text-[11px] text-muted bg-bg p-3 border border-line">
+              <strong className="text-ink">Official Scope &amp; Limitations: </strong>
               {activePreset.scopeAndLimitations}
             </div>
           </div>
         </div>
 
         {activePreset.mode === 'checker-only' ? (
-          <div className="bg-red-50/40 p-4 border border-red-200 text-xs text-neutral-800 space-y-1">
-            <div className="font-bold text-red-700">Inspection Mode Active</div>
-            <p className="leading-relaxed">
+          <div className="bg-surface p-4 border-l-2 border-accent text-xs text-ink space-y-1">
+            <div className="font-bold text-accent">Inspection Mode Active</div>
+            <p className="leading-relaxed text-muted">
               Software transformations are disabled for this profile.{' '}
               {activePreset.id === 'us-passport-renewal'
                 ? 'U.S. Passport Renewal rules strictly prohibit digitally edited photos.'
@@ -247,7 +247,7 @@ export const ApplicationStudioView: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted">
                 Aspect Ratio Handling
               </label>
               <div className="grid grid-cols-2 gap-3">
@@ -261,19 +261,19 @@ export const ApplicationStudioView: React.FC = () => {
                     onClick={() => setFittingMode(modeKey)}
                     className={`p-3 border text-left transition-colors ${
                       fittingMode === modeKey
-                        ? 'border-red-600 bg-red-50'
-                        : 'border-neutral-200 hover:border-red-300 bg-white'
+                        ? 'border-accent bg-surface'
+                        : 'border-line hover:border-ink bg-bg'
                     }`}
                   >
-                    <div className="font-bold text-neutral-900 text-xs mb-1">{title}</div>
-                    <p className="text-[11px] text-neutral-600">{desc}</p>
+                    <div className="font-bold text-ink text-xs mb-1">{title}</div>
+                    <p className="text-[11px] text-muted">{desc}</p>
                   </button>
                 ))}
               </div>
             </div>
 
             <div className="space-y-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-neutral-600">
+              <label className="block text-xs font-bold uppercase tracking-wider text-muted">
                 Target File Size (KB)
               </label>
               <div className="relative">
@@ -283,11 +283,11 @@ export const ApplicationStudioView: React.FC = () => {
                   max={activePreset.fileSize.maxBytes ? Math.floor(activePreset.fileSize.maxBytes / 1024) : 10000}
                   value={targetKb}
                   onChange={(e) => setTargetKb(Math.max(1, parseInt(e.target.value) || 1))}
-                  className="w-full bg-white border border-neutral-300 px-4 py-2.5 text-sm font-semibold text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
+                  className="w-full bg-bg border border-line px-4 py-2.5 text-sm font-mono tabular-nums font-semibold text-ink focus:outline-none focus:ring-2 focus:ring-accent"
                 />
-                <span className="absolute right-4 top-2.5 text-xs font-bold text-neutral-500">KB</span>
+                <span className="absolute right-4 top-2.5 text-xs font-mono font-bold text-muted">KB</span>
               </div>
-              <p className="text-[11px] text-neutral-600">
+              <p className="text-[11px] text-muted">
                 Official constraint: {activePreset.fileSize.officialDescription}
               </p>
             </div>
@@ -295,23 +295,23 @@ export const ApplicationStudioView: React.FC = () => {
         )}
 
         {activePreset.id === 'custom-application' && (
-          <div className="grid grid-cols-2 gap-4 p-4 bg-neutral-50 border border-neutral-200">
+          <div className="grid grid-cols-2 gap-4 p-4 bg-surface border border-line">
             <label className="block">
-              <span className="block text-xs font-bold text-neutral-700 mb-1">Custom Width (px)</span>
+              <span className="block text-xs font-bold text-ink mb-1">Custom Width (px)</span>
               <input
                 type="number"
                 value={customWidth}
                 onChange={(e) => setCustomWidth(Math.max(50, parseInt(e.target.value) || 50))}
-                className="w-full bg-white border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                className="w-full bg-bg border border-line px-3 py-2 text-sm font-mono tabular-nums text-ink"
               />
             </label>
             <label className="block">
-              <span className="block text-xs font-bold text-neutral-700 mb-1">Custom Height (px)</span>
+              <span className="block text-xs font-bold text-ink mb-1">Custom Height (px)</span>
               <input
                 type="number"
                 value={customHeight}
                 onChange={(e) => setCustomHeight(Math.max(50, parseInt(e.target.value) || 50))}
-                className="w-full bg-white border border-neutral-300 px-3 py-2 text-sm text-neutral-900"
+                className="w-full bg-bg border border-line px-3 py-2 text-sm font-mono tabular-nums text-ink"
               />
             </label>
           </div>
@@ -330,10 +330,10 @@ export const ApplicationStudioView: React.FC = () => {
         />
       ) : (
         <div className="space-y-6">
-          <div className="bg-white border border-neutral-200 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-bg border border-line p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="text-sm font-bold text-neutral-900">{sourceMetadata.name}</div>
-              <div className="text-xs text-neutral-600">
+              <div className="text-sm font-bold text-ink">{sourceMetadata.name}</div>
+              <div className="text-xs font-mono tabular-nums text-muted">
                 {sourceMetadata.width} × {sourceMetadata.height} px • {formatBytes(sourceMetadata.sizeBytes)} •{' '}
                 {sourceMetadata.format.replace('image/', '').toUpperCase()}
               </div>
@@ -344,7 +344,7 @@ export const ApplicationStudioView: React.FC = () => {
                 type="button"
                 onClick={handleReset}
                 disabled={isProcessing}
-                className="px-4 py-2 text-xs font-semibold text-neutral-700 bg-white border border-neutral-300 hover:border-red-600"
+                className="px-4 py-2 text-xs font-semibold text-ink bg-bg border border-line hover:border-accent"
               >
                 Upload Different File
               </button>
@@ -352,7 +352,7 @@ export const ApplicationStudioView: React.FC = () => {
                 type="button"
                 onClick={handleProcess}
                 disabled={isProcessing}
-                className="px-6 py-2.5 text-xs font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50"
+                className="px-6 py-2.5 text-xs font-bold text-white bg-accent hover:bg-accent-hover disabled:opacity-50"
               >
                 {isProcessing
                   ? progressMessage || 'Processing...'
@@ -364,78 +364,78 @@ export const ApplicationStudioView: React.FC = () => {
           </div>
 
           {errorMessage && (
-            <div className="bg-red-50 border border-red-200 text-red-700 p-4 text-xs">{errorMessage}</div>
+            <div className="bg-surface border border-accent text-accent p-4 text-xs font-medium">{errorMessage}</div>
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="bg-white border border-neutral-200 p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-700 uppercase">
+            <div className="bg-bg border border-line p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs font-bold text-ink uppercase">
                 <span>Original Image (Preserved)</span>
-                <span className="font-normal text-neutral-500">
+                <span className="font-mono tabular-nums font-normal text-muted">
                   {sourceMetadata.width} × {sourceMetadata.height} px
                 </span>
               </div>
-              <div className="h-64 bg-neutral-50 border border-neutral-200 flex items-center justify-center overflow-hidden p-2">
+              <div className="h-64 bg-surface flex items-center justify-center overflow-hidden p-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={sourceMetadata.objectUrl} alt="Original application file" className="max-h-full max-w-full object-contain" />
               </div>
-              <div className="flex items-center justify-between text-xs text-neutral-600">
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums text-muted">
                 <span>File size: {formatBytes(sourceMetadata.sizeBytes)}</span>
                 <span>Format: {sourceMetadata.format.replace('image/', '').toUpperCase()}</span>
               </div>
             </div>
 
-            <div className="bg-white border border-neutral-200 p-5 space-y-3">
-              <div className="flex items-center justify-between text-xs font-bold text-neutral-700 uppercase">
+            <div className="bg-bg border border-line p-5 space-y-3">
+              <div className="flex items-center justify-between text-xs font-bold text-ink uppercase">
                 <span>{activePreset.mode === 'checker-only' ? 'Inspected Photo' : 'Processed Output'}</span>
                 {result && (
-                  <span className="text-red-600 font-bold">
+                  <span className="font-mono tabular-nums text-accent font-bold">
                     {result.width} × {result.height} px
                   </span>
                 )}
               </div>
-              <div className="h-64 bg-neutral-50 border border-neutral-200 flex items-center justify-center overflow-hidden p-2">
+              <div className="h-64 bg-surface flex items-center justify-center overflow-hidden p-2">
                 {result ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
                   <img src={result.url} alt="Processed application file" className="max-h-full max-w-full object-contain" />
                 ) : (
-                  <p className="text-xs text-neutral-500 text-center">
+                  <p className="text-xs text-muted text-center">
                     Click &ldquo;
                     {activePreset.mode === 'checker-only' ? 'Inspect Photo Compliance' : 'Apply Official Preset'}
                     &rdquo; to analyze
                   </p>
                 )}
               </div>
-              <div className="flex items-center justify-between text-xs text-neutral-600">
+              <div className="flex items-center justify-between text-xs font-mono tabular-nums text-muted">
                 {result ? (
                   <>
-                    <span className="font-semibold text-neutral-900">
+                    <span className="font-semibold text-ink">
                       Output: {formatBytes(result.sizeBytes)} ({result.processingTimeMs} ms)
                     </span>
-                    <span className="font-semibold text-neutral-900">
+                    <span className="font-semibold text-ink">
                       Format: {result.format.replace('image/', '').toUpperCase()}
                     </span>
                   </>
                 ) : (
-                  <span className="text-neutral-400">Waiting for processing...</span>
+                  <span className="text-muted">Waiting for processing...</span>
                 )}
               </div>
             </div>
           </div>
 
           {result && (
-            <div className="bg-white border border-red-200 p-6 space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-neutral-200 pb-4">
+            <div className="bg-bg border border-line p-6 space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
                 <div>
-                  <h3 className="text-base font-bold text-neutral-900">{result.compliance.verdictTitle}</h3>
-                  <p className="text-xs text-neutral-600">{result.compliance.verdictDescription}</p>
+                  <h3 className="text-base font-bold text-ink">{result.compliance.verdictTitle}</h3>
+                  <p className="text-xs text-muted">{result.compliance.verdictDescription}</p>
                 </div>
 
                 <div className="flex items-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={handleDownloadReport}
-                    className="px-3.5 py-2 text-xs font-semibold text-neutral-800 bg-white border border-neutral-300 hover:border-red-600"
+                    className="px-3.5 py-2 text-xs font-semibold text-ink bg-bg border border-line hover:border-accent"
                   >
                     Export Compliance Report (.txt)
                   </button>
@@ -444,7 +444,7 @@ export const ApplicationStudioView: React.FC = () => {
                       href={activePreset.officialSourceUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700"
+                      className="px-5 py-2 text-xs font-bold text-white bg-accent hover:bg-accent-hover"
                     >
                       Open Official Portal &rarr;
                     </a>
@@ -452,7 +452,7 @@ export const ApplicationStudioView: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleDownload}
-                      className="px-5 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700"
+                      className="px-5 py-2 text-xs font-bold text-white bg-accent hover:bg-accent-hover"
                     >
                       Download Image
                     </button>
@@ -464,17 +464,17 @@ export const ApplicationStudioView: React.FC = () => {
                 {result.compliance.items.map((item) => {
                   const badge = STATUS_BADGE_MAP[item.status];
                   return (
-                    <div key={item.id} className="p-3.5 border border-neutral-200 bg-white text-xs space-y-1.5">
+                    <div key={item.id} className="p-3.5 border border-line bg-bg text-xs space-y-1.5">
                       <div className="flex items-center justify-between font-bold">
-                        <span className="text-neutral-900">{item.name}</span>
-                        <span className={`text-[11px] font-bold ${badge.cls}`}>{badge.label}</span>
+                        <span className="text-ink">{item.name}</span>
+                        <span className={`font-mono text-[11px] font-bold ${badge.cls}`}>{badge.label}</span>
                       </div>
-                      <div className="text-neutral-600 text-[11px] space-y-0.5">
+                      <div className="text-muted text-[11px] space-y-0.5">
                         <div>
-                          Actual: <strong className="text-neutral-900">{item.actual}</strong>
+                          Actual: <strong className="font-mono tabular-nums text-ink">{item.actual}</strong>
                         </div>
                         <div>Expected: {item.expected}</div>
-                        {item.notes && <div className="text-[10px] text-neutral-500 italic">{item.notes}</div>}
+                        {item.notes && <div className="text-[10px] text-muted italic">{item.notes}</div>}
                       </div>
                     </div>
                   );
@@ -482,23 +482,23 @@ export const ApplicationStudioView: React.FC = () => {
               </div>
 
               <div className="space-y-3 text-xs">
-                <div className="bg-red-50/40 p-4 border border-red-200 text-neutral-700 space-y-1.5">
-                  <div className="font-bold text-red-700">Visual Requirements &amp; Biometric Notice</div>
+                <div className="bg-surface p-4 border-l-2 border-accent text-muted space-y-1.5">
+                  <div className="font-bold text-accent">Visual Requirements &amp; Biometric Notice</div>
                   <p>{result.compliance.unverifiedVisualNotice}</p>
                   {result.compliance.uneditedPhotoWarning && (
-                    <p className="font-medium text-red-800">{result.compliance.uneditedPhotoWarning}</p>
+                    <p className="font-medium text-accent">{result.compliance.uneditedPhotoWarning}</p>
                   )}
                   {result.compliance.reVerificationNotice && (
-                    <p className="font-medium text-neutral-800">{result.compliance.reVerificationNotice}</p>
+                    <p className="font-medium text-ink">{result.compliance.reVerificationNotice}</p>
                   )}
                 </div>
 
                 {result.compliance.fileFixRecommendations.length > 0 && (
-                  <div className="bg-white p-4 border border-neutral-200 space-y-1.5">
-                    <div className="font-bold text-neutral-900">
+                  <div className="bg-bg p-4 border border-line space-y-1.5">
+                    <div className="font-bold text-ink">
                       FileFix Operational Recommendations (Distinct from Official Rules):
                     </div>
-                    <ul className="list-disc list-inside text-neutral-600 space-y-1">
+                    <ul className="list-disc list-inside text-muted space-y-1">
                       {result.compliance.fileFixRecommendations.map((rec, i) => (
                         <li key={i}>{rec}</li>
                       ))}

@@ -11,17 +11,17 @@ export default function PDFStudioPage() {
   return (
     <div className="space-y-10">
       <PDFStudioView />
-      <section className="border-t border-neutral-200 pt-8 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-5 text-xs text-neutral-600 leading-relaxed">
-        <div className="p-5 bg-white border border-neutral-200 space-y-2">
-          <h3 className="font-bold text-neutral-900 text-sm">Features &amp; Guarantees</h3>
+      <section className="border-t border-line pt-8 max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-muted leading-relaxed">
+        <div className="p-5 bg-surface space-y-2">
+          <h3 className="font-bold text-ink text-sm">Features &amp; Guarantees</h3>
           <ul className="space-y-1 list-disc list-inside">
             <li><strong>Merge:</strong> Combine PDFs in your specified order.</li>
             <li><strong>Rotate &amp; Split:</strong> Rotate pages in 90° steps and extract selected pages.</li>
             <li><strong>Output Verification:</strong> Exported PDFs are re-parsed in memory before download.</li>
           </ul>
         </div>
-        <div className="p-5 bg-white border border-neutral-200 space-y-2">
-          <h3 className="font-bold text-neutral-900 text-sm">Encrypted Document Policy</h3>
+        <div className="p-5 bg-surface space-y-2">
+          <h3 className="font-bold text-ink text-sm">Encrypted Document Policy</h3>
           <p>
             Password-protected PDFs trigger an encrypted file notice. FileFix does not bypass document passwords or digital rights locks.
           </p>

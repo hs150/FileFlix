@@ -139,17 +139,17 @@ export const ImageStudioView: React.FC = () => {
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-red-200 pb-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-line pb-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-neutral-900 tracking-tight">Image Studio</h1>
-          <p className="text-sm text-neutral-600 mt-1">
+          <h1 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">Image Studio</h1>
+          <p className="text-sm text-muted mt-1">
             Resize, crop, convert, and compress images with 100% in-browser processing.
           </p>
         </div>
         {sourceMeta && (
           <button
             onClick={handleReset}
-            className="px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300 w-fit"
+            className="px-3 py-1.5 text-xs font-semibold text-ink hover:text-accent bg-bg border border-line w-fit"
           >
             Reset / Change File
           </button>
@@ -162,24 +162,24 @@ export const ImageStudioView: React.FC = () => {
 
       {sourceMeta && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-5 bg-white p-6 border border-neutral-200">
-            <div className="flex items-center justify-between p-3 bg-red-50/50 border border-red-200 text-xs">
-              <span className="font-semibold text-neutral-900 truncate">{sourceMeta.name}</span>
-              <span className="text-neutral-600 flex-shrink-0 ml-2">
+          <div className="lg:col-span-5 space-y-5 bg-bg p-6 border border-line">
+            <div className="flex items-center justify-between p-3 bg-surface text-xs">
+              <span className="font-semibold text-ink truncate">{sourceMeta.name}</span>
+              <span className="font-mono tabular-nums text-muted flex-shrink-0 ml-2">
                 {sourceMeta.width}×{sourceMeta.height} • {formatBytes(sourceMeta.sizeBytes)}
               </span>
             </div>
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-neutral-900">Resize Dimensions</span>
+                <span className="text-sm font-bold text-ink">Resize Dimensions</span>
                 <button
                   type="button"
                   onClick={() => setResize((p) => ({ ...p, maintainAspectRatio: !p.maintainAspectRatio }))}
                   className={`text-xs font-semibold px-2.5 py-1 border ${
                     resize.maintainAspectRatio
-                      ? 'bg-red-50 text-red-700 border-red-200'
-                      : 'bg-white text-neutral-600 border-neutral-300'
+                      ? 'bg-surface text-accent border-accent'
+                      : 'bg-bg text-muted border-line'
                   }`}
                   title={resize.maintainAspectRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'}
                 >
@@ -189,37 +189,37 @@ export const ImageStudioView: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <label className="block">
-                  <span className="text-xs text-neutral-600 font-medium mb-1 block">Width (px)</span>
+                  <span className="text-xs text-muted font-medium mb-1 block">Width (px)</span>
                   <input
                     type="number"
                     min="1"
                     max="10000"
                     value={resize.width || ''}
                     onChange={(e) => handleWidthChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-neutral-300 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-2 border border-line font-mono tabular-nums text-sm focus:ring-2 focus:ring-accent focus:outline-none"
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-neutral-600 font-medium mb-1 block">Height (px)</span>
+                  <span className="text-xs text-muted font-medium mb-1 block">Height (px)</span>
                   <input
                     type="number"
                     min="1"
                     max="10000"
                     value={resize.height || ''}
                     onChange={(e) => handleHeightChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-neutral-300 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-2 border border-line font-mono tabular-nums text-sm focus:ring-2 focus:ring-accent focus:outline-none"
                   />
                 </label>
               </div>
 
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs text-neutral-500 mr-1">Scale:</span>
+                <span className="text-xs text-muted mr-1">Scale:</span>
                 {[0.25, 0.5, 0.75, 1.0, 1.5, 2.0].map((factor) => (
                   <button
                     key={factor}
                     type="button"
                     onClick={() => applyScalePreset(factor)}
-                    className="px-2 py-1 text-xs font-medium bg-neutral-100 hover:bg-red-50 hover:text-red-700 text-neutral-800"
+                    className="px-2 py-1 text-xs font-mono font-medium bg-surface hover:text-accent text-ink"
                   >
                     {factor * 100}%
                   </button>
@@ -227,11 +227,11 @@ export const ImageStudioView: React.FC = () => {
               </div>
             </div>
 
-            <hr className="border-neutral-200" />
+            <hr className="border-line" />
 
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <label htmlFor="enable-crop" className="text-sm font-bold text-neutral-900">
+                <label htmlFor="enable-crop" className="text-sm font-bold text-ink">
                   Crop Area
                 </label>
                 <input
@@ -239,12 +239,12 @@ export const ImageStudioView: React.FC = () => {
                   type="checkbox"
                   checked={crop.enabled}
                   onChange={(e) => setCrop((p) => ({ ...p, enabled: e.target.checked }))}
-                  className="w-4 h-4 accent-red-600 cursor-pointer"
+                  className="w-4 h-4 accent-accent cursor-pointer"
                 />
               </div>
 
               {crop.enabled && (
-                <div className="p-3 bg-neutral-50 border border-neutral-200 grid grid-cols-2 gap-2 text-xs">
+                <div className="p-3 bg-surface grid grid-cols-2 gap-2 text-xs">
                   {([
                     ['X Offset', 'x', 0],
                     ['Y Offset', 'y', 0],
@@ -252,7 +252,7 @@ export const ImageStudioView: React.FC = () => {
                     ['Crop Height', 'height', 1],
                   ] as const).map(([label, key, minVal]) => (
                     <label key={key} className="block">
-                      <span className="text-neutral-600 block mb-1">{label}</span>
+                      <span className="text-muted block mb-1">{label}</span>
                       <input
                         type="number"
                         min={minVal}
@@ -260,7 +260,7 @@ export const ImageStudioView: React.FC = () => {
                         onChange={(e) =>
                           setCrop((p) => ({ ...p, [key]: parseInt(e.target.value) || minVal }))
                         }
-                        className="w-full px-2 py-1.5 border border-neutral-300 bg-white text-sm"
+                        className="w-full px-2 py-1.5 border border-line bg-bg font-mono tabular-nums text-sm"
                       />
                     </label>
                   ))}
@@ -268,18 +268,18 @@ export const ImageStudioView: React.FC = () => {
               )}
             </div>
 
-            <hr className="border-neutral-200" />
+            <hr className="border-line" />
 
             <div className="space-y-4">
-              <span className="text-sm font-bold text-neutral-900 block">Format &amp; Compression</span>
+              <span className="text-sm font-bold text-ink block">Format &amp; Compression</span>
               <label className="block">
-                <span className="text-xs text-neutral-600 font-medium mb-1 block">Output Format</span>
+                <span className="text-xs text-muted font-medium mb-1 block">Output Format</span>
                 <select
                   value={compression.format}
                   onChange={(e) =>
                     setCompression((p) => ({ ...p, format: e.target.value as SupportedOutputFormat }))
                   }
-                  className="w-full px-3 py-2 border border-neutral-300 text-sm bg-white font-medium focus:ring-2 focus:ring-red-600 focus:outline-none"
+                  className="w-full px-3 py-2 border border-line text-sm bg-bg font-medium focus:ring-2 focus:ring-accent focus:outline-none"
                 >
                   <option value="image/jpeg">JPEG (.jpg) — Best for photos &amp; small size</option>
                   <option value="image/webp">WebP (.webp) — Modern, superior compression</option>
@@ -290,8 +290,8 @@ export const ImageStudioView: React.FC = () => {
               {compression.format !== 'image/png' && (
                 <div className="space-y-1">
                   <div className="flex justify-between text-xs font-medium">
-                    <span className="text-neutral-600">Quality:</span>
-                    <span className="text-red-600 font-bold">{Math.round(compression.quality * 100)}%</span>
+                    <span className="text-muted">Quality:</span>
+                    <span className="font-mono tabular-nums text-accent font-bold">{Math.round(compression.quality * 100)}%</span>
                   </div>
                   <input
                     type="range"
@@ -306,19 +306,19 @@ export const ImageStudioView: React.FC = () => {
                         targetSizeKb: null,
                       }))
                     }
-                    className="w-full accent-red-600 cursor-pointer"
+                    className="w-full accent-accent cursor-pointer"
                   />
                 </div>
               )}
 
-              <div className="p-3 bg-neutral-50 border border-neutral-200 space-y-2">
+              <div className="p-3 bg-surface space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-neutral-700">Target Max File Size (Optional)</span>
+                  <span className="text-xs font-semibold text-ink">Target Max File Size (Optional)</span>
                   {compression.targetSizeKb && (
                     <button
                       type="button"
                       onClick={() => setCompression((p) => ({ ...p, targetSizeKb: null }))}
-                      className="text-[11px] text-red-600 hover:underline font-medium"
+                      className="text-[11px] text-accent hover:underline font-medium"
                     >
                       Clear
                     </button>
@@ -334,9 +334,9 @@ export const ImageStudioView: React.FC = () => {
                     onChange={(e) =>
                       setCompression((p) => ({ ...p, targetSizeKb: parseInt(e.target.value) || null }))
                     }
-                    className="w-full px-3 py-1.5 border border-neutral-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-1.5 border border-line font-mono tabular-nums text-sm bg-bg focus:ring-2 focus:ring-accent focus:outline-none"
                   />
-                  <span className="text-xs font-semibold text-neutral-500">KB</span>
+                  <span className="text-xs font-mono font-semibold text-muted">KB</span>
                 </div>
                 {compression.targetSizeKb && (
                   <label className="flex items-start gap-2 pt-1 cursor-pointer">
@@ -346,9 +346,9 @@ export const ImageStudioView: React.FC = () => {
                       onChange={(e) =>
                         setCompression((p) => ({ ...p, allowDimensionReductionForTarget: e.target.checked }))
                       }
-                      className="w-3.5 h-3.5 mt-0.5 accent-red-600"
+                      className="w-3.5 h-3.5 mt-0.5 accent-accent"
                     />
-                    <span className="text-[11px] text-neutral-600 leading-tight">
+                    <span className="text-[11px] text-muted leading-tight">
                       Allow auto-downscaling dimensions if target size cannot be reached by compression alone
                     </span>
                   </label>
@@ -360,7 +360,7 @@ export const ImageStudioView: React.FC = () => {
               type="button"
               disabled={processingState.status === 'processing'}
               onClick={handleProcess}
-              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
+              className="w-full py-3 px-4 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white font-bold text-sm transition-colors"
             >
               {processingState.status === 'processing'
                 ? 'Processing in Browser...'
@@ -368,21 +368,21 @@ export const ImageStudioView: React.FC = () => {
             </button>
 
             {processingState.progressMessage && (
-              <p className="text-xs text-center text-neutral-500">{processingState.progressMessage}</p>
+              <p className="text-xs text-center text-muted">{processingState.progressMessage}</p>
             )}
             {processingState.error && (
-              <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700">
+              <div className="p-3 bg-surface border border-accent text-xs text-accent font-medium">
                 {processingState.error}
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-7 bg-white p-6 border border-neutral-200 space-y-5">
-            <h2 className="text-lg font-bold text-neutral-900">
+          <div className="lg:col-span-7 bg-bg p-6 border border-line space-y-5">
+            <h2 className="text-lg font-bold text-ink">
               {result ? 'Result & Comparison' : 'Original Preview'}
             </h2>
 
-            <div className="border border-neutral-200 overflow-hidden bg-neutral-50 flex items-center justify-center min-h-[300px] max-h-[460px]">
+            <div className="bg-surface overflow-hidden flex items-center justify-center min-h-[300px] max-h-[460px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={result ? result.url : sourceMeta.objectUrl}
@@ -394,43 +394,43 @@ export const ImageStudioView: React.FC = () => {
             {result && (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3 bg-neutral-50 border border-neutral-200">
-                    <span className="text-neutral-500 block">Original Size</span>
-                    <span className="text-sm font-bold text-neutral-900">{formatBytes(sourceMeta.sizeBytes)}</span>
-                    <span className="text-[11px] text-neutral-500 block">{sourceMeta.width}×{sourceMeta.height} px</span>
+                  <div className="p-3 bg-surface">
+                    <span className="text-muted block">Original Size</span>
+                    <span className="font-mono tabular-nums text-sm font-bold text-ink">{formatBytes(sourceMeta.sizeBytes)}</span>
+                    <span className="font-mono tabular-nums text-[11px] text-muted block">{sourceMeta.width}×{sourceMeta.height} px</span>
                   </div>
-                  <div className="p-3 bg-red-50/60 border border-red-200">
-                    <span className="text-red-700 block">Transformed Size</span>
-                    <span className="text-sm font-bold text-red-700">{formatBytes(result.sizeBytes)}</span>
-                    <span className="text-[11px] text-red-600 block">{result.width}×{result.height} px</span>
+                  <div className="p-3 bg-surface border-l-2 border-accent">
+                    <span className="text-accent block">Transformed Size</span>
+                    <span className="font-mono tabular-nums text-sm font-bold text-accent">{formatBytes(result.sizeBytes)}</span>
+                    <span className="font-mono tabular-nums text-[11px] text-muted block">{result.width}×{result.height} px</span>
                   </div>
-                  <div className="p-3 bg-white border border-neutral-200 col-span-2 sm:col-span-1">
-                    <span className="text-neutral-500 block">Size Difference</span>
+                  <div className="p-3 bg-surface col-span-2 sm:col-span-1">
+                    <span className="text-muted block">Size Difference</span>
                     {(() => {
                       const c = calculatePercentageChange(sourceMeta.sizeBytes, result.sizeBytes);
                       return (
-                        <span className="text-sm font-bold text-neutral-900">
+                        <span className="font-mono tabular-nums text-sm font-bold text-ink">
                           {c.isReduction ? `-${c.percentage}%` : `+${c.percentage}%`}
                         </span>
                       );
                     })()}
-                    <span className="text-[11px] text-neutral-500 block">in {result.processingTimeMs} ms</span>
+                    <span className="font-mono tabular-nums text-[11px] text-muted block">in {result.processingTimeMs} ms</span>
                   </div>
                 </div>
 
                 {result.targetSizeAchieved !== undefined && (
-                  <div className="p-3 border border-red-200 bg-red-50/40 text-xs text-neutral-800 space-y-0.5">
-                    <span className="font-bold text-red-700">
+                  <div className="p-3 border-l-2 border-accent bg-surface text-xs text-ink space-y-0.5">
+                    <span className="font-bold text-accent">
                       {result.targetSizeAchieved ? 'Target Size Met' : 'Target Size Note'}
                     </span>
-                    {result.targetSizeExplanation && <p className="text-neutral-600">{result.targetSizeExplanation}</p>}
+                    {result.targetSizeExplanation && <p className="text-muted">{result.targetSizeExplanation}</p>}
                   </div>
                 )}
 
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="w-full py-3.5 px-6 bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors"
+                  className="w-full py-3.5 px-6 bg-accent hover:bg-accent-hover text-white font-bold text-sm transition-colors"
                 >
                   Download Processed Image
                 </button>
