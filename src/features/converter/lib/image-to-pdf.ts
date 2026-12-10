@@ -1,6 +1,12 @@
 import { PDFDocument } from 'pdf-lib';
 import { detectFormatFromHeader } from '@/lib/file-validation/file-signatures';
-import { ImageToPdfOptions } from '../types';
+
+export interface ImageToPdfOptions {
+  pageSize: 'a4' | 'letter' | 'fit-image';
+  orientation: 'portrait' | 'landscape' | 'auto';
+  margin: 'none' | 'small' | 'normal';
+  title?: string;
+}
 
 export class ImageToPdfError extends Error {
   constructor(message: string, public readonly code: string) {
@@ -61,46 +67,39 @@ export async function convertImagesToPdf(
 
   const warnings: string[] = [];
 
-  for (let idx = 0; idx < images.length; idx++) {
-    const item = images[idx];
-    const buffer = await item.blob.arrayBuffer();
-    const detected = detectFormatFromHeader(buffer);
+  // Pre-read and validate headers concurrently
+  const prepared = await Promise.all(
+    images.map(async (item) => {
+      const buffer = await item.blob.arrayBuffer();
+      const detected = detectFormatFromHeader(buffer);
+      if (!detected || !detected.mime.startsWith('image/')) {
+        throw new ImageToPdfError(
+          `File "${item.name}" has an invalid image header and cannot be converted to PDF.`,
+          'INVALID_IMAGE_HEADER'
+        );
+      }
+      if (detected.mime === 'image/jpeg' || detected.mime === 'image/png') {
+        return { name: item.name, mime: detected.mime, buffer };
+      }
+      warnings.push(`Image "${item.name}" (${detected.extension.toUpperCase()}) was rasterized to PNG for PDF embedding.`);
+      return { name: item.name, mime: 'image/png' as const, buffer: await rasterizeToPngBuffer(item.blob) };
+    })
+  );
 
-    if (!detected || !detected.mime.startsWith('image/')) {
+  for (const item of prepared) {
+    let embeddedImage;
+    try {
+      embeddedImage =
+        item.mime === 'image/jpeg' ? await pdfDoc.embedJpg(item.buffer) : await pdfDoc.embedPng(item.buffer);
+    } catch (err) {
       throw new ImageToPdfError(
-        `File "${item.name}" has an invalid image header and cannot be converted to PDF.`,
-        'INVALID_IMAGE_HEADER'
+        `Failed to embed ${item.mime === 'image/jpeg' ? 'JPEG' : 'PNG'} "${item.name}": ${err instanceof Error ? err.message : 'Corrupt image'}`,
+        item.mime === 'image/jpeg' ? 'EMBED_JPEG_FAILED' : 'EMBED_PNG_FAILED'
       );
     }
 
-    let embeddedImage;
-    let imgWidth = 0;
-    let imgHeight = 0;
-
-    if (detected.mime === 'image/jpeg') {
-      try {
-        embeddedImage = await pdfDoc.embedJpg(buffer);
-        imgWidth = embeddedImage.width;
-        imgHeight = embeddedImage.height;
-      } catch (err) {
-        throw new ImageToPdfError(`Failed to embed JPEG "${item.name}": ${err instanceof Error ? err.message : 'Corrupt JPEG'}`, 'EMBED_JPEG_FAILED');
-      }
-    } else if (detected.mime === 'image/png') {
-      try {
-        embeddedImage = await pdfDoc.embedPng(buffer);
-        imgWidth = embeddedImage.width;
-        imgHeight = embeddedImage.height;
-      } catch (err) {
-        throw new ImageToPdfError(`Failed to embed PNG "${item.name}": ${err instanceof Error ? err.message : 'Corrupt PNG'}`, 'EMBED_PNG_FAILED');
-      }
-    } else {
-      // WebP or other format: decode and convert to PNG buffer first
-      warnings.push(`Image "${item.name}" (${detected.extension.toUpperCase()}) was rasterized to PNG for PDF embedding.`);
-      const pngBuffer = await rasterizeToPngBuffer(item.blob);
-      embeddedImage = await pdfDoc.embedPng(pngBuffer);
-      imgWidth = embeddedImage.width;
-      imgHeight = embeddedImage.height;
-    }
+    const imgWidth = embeddedImage.width;
+    const imgHeight = embeddedImage.height;
 
     if (imgWidth <= 0 || imgHeight <= 0) {
       throw new ImageToPdfError(`Image "${item.name}" has invalid dimensions (${imgWidth}x${imgHeight}).`, 'INVALID_DIMENSIONS');

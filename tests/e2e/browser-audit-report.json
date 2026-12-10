@@ -1,7 +1,7 @@
 [
   {
     "browser": "Google Chrome",
-    "version": "Chrome/157.0.8103.51",
+    "version": "Chrome/158.0.8127.108",
     "tests": [
       {
         "name": "Home Page Load & Navigation",
@@ -19,7 +19,7 @@
           },
           "resizeAndBlob": {
             "success": true,
-            "latencyMs": 1811,
+            "latencyMs": 1818,
             "blobBytes": 454,
             "magicHeader": "89 50 4e 47",
             "blobVerified": true
@@ -132,7 +132,7 @@
             "success": true,
             "details": {
               "filename": "sample-book.epub",
-              "size": 2020,
+              "size": 2021,
               "isZipHeader": true
             }
           }
@@ -142,8 +142,8 @@
         "name": "Dynamic Network Isolation (Zero Remote Uploads & Zero POST Calls)",
         "status": "PASS",
         "details": {
-          "totalRequests": 159,
-          "localStaticRequests": 137,
+          "totalRequests": 156,
+          "localStaticRequests": 134,
           "remoteNonLocalhostRequests": 0,
           "postRequestsCount": 0,
           "payloadLeakingRequestsCount": 0
@@ -151,8 +151,8 @@
       }
     ],
     "requestBreakdown": {
-      "totalRequests": 159,
-      "localStaticRequests": 137,
+      "totalRequests": 156,
+      "localStaticRequests": 134,
       "remoteNonLocalhostRequests": 0,
       "postRequestsCount": 0,
       "payloadLeakingRequestsCount": 0
@@ -160,7 +160,7 @@
   },
   {
     "browser": "Microsoft Edge",
-    "version": "Edg/157.0.4341.60",
+    "version": "Edg/158.0.4370.61",
     "tests": [
       {
         "name": "Home Page Load & Navigation",
@@ -178,7 +178,7 @@
           },
           "resizeAndBlob": {
             "success": true,
-            "latencyMs": 1813,
+            "latencyMs": 1806,
             "blobBytes": 454,
             "magicHeader": "89 50 4e 47",
             "blobVerified": true
@@ -301,8 +301,8 @@
         "name": "Dynamic Network Isolation (Zero Remote Uploads & Zero POST Calls)",
         "status": "PASS",
         "details": {
-          "totalRequests": 159,
-          "localStaticRequests": 137,
+          "totalRequests": 156,
+          "localStaticRequests": 134,
           "remoteNonLocalhostRequests": 0,
           "postRequestsCount": 0,
           "payloadLeakingRequestsCount": 0
@@ -310,8 +310,8 @@
       }
     ],
     "requestBreakdown": {
-      "totalRequests": 159,
-      "localStaticRequests": 137,
+      "totalRequests": 156,
+      "localStaticRequests": 134,
       "remoteNonLocalhostRequests": 0,
       "postRequestsCount": 0,
       "payloadLeakingRequestsCount": 0

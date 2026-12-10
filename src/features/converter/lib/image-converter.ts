@@ -1,5 +1,10 @@
 import { detectFormatFromHeader } from '@/lib/file-validation/file-signatures';
-import { ImageConversionOptions } from '../types';
+
+export interface ImageConversionOptions {
+  targetFormat: 'image/jpeg' | 'image/png' | 'image/webp';
+  quality?: number;
+  backgroundColor?: string;
+}
 
 export class ImageConversionError extends Error {
   constructor(message: string, public readonly code: string) {

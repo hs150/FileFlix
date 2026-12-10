@@ -1,6 +1,22 @@
 import { detectFormatFromHeader } from '@/lib/file-validation/file-signatures';
 import { createZipBlob } from '@/lib/zip/zip-writer';
-import { ConvertedPageResult, PdfToImageOptions } from '../types';
+
+export interface PdfToImageOptions {
+  targetFormat: 'image/jpeg' | 'image/png';
+  scale: 1 | 2;
+  quality?: number;
+  pages?: number[];
+}
+
+export interface ConvertedPageResult {
+  pageNumber: number;
+  blob: Blob;
+  url: string;
+  filename: string;
+  width: number;
+  height: number;
+  sizeBytes: number;
+}
 
 export class PdfToImageError extends Error {
   constructor(message: string, public readonly code: string) {

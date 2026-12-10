@@ -117,8 +117,9 @@ export function detectFormatFromHeader(input: ArrayBuffer | Uint8Array): Detecte
  */
 export async function validateImageFile(
   file: File,
-  maxSizeBytes: number = 50 * 1024 * 1024 // 50MB max default
-): Promise<{ detected: DetectedFormat; buffer: ArrayBuffer }> {
+  maxSizeBytes: number = 50 * 1024 * 1024,
+  readFullBuffer: boolean = false
+): Promise<{ detected: DetectedFormat; buffer?: ArrayBuffer }> {
   if (!file) {
     throw new FileValidationError('No file provided.', 'EMPTY_INPUT');
   }
@@ -136,7 +137,7 @@ export async function validateImageFile(
     );
   }
 
-  // Read header (first 32 bytes)
+  // Read only the first 32 bytes for header check instead of loading up to 50 MB upfront
   const headerSlice = await file.slice(0, 32).arrayBuffer();
   const detected = detectFormatFromHeader(headerSlice);
 
@@ -147,15 +148,12 @@ export async function validateImageFile(
     );
   }
 
-  const validImageMimes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-  if (!validImageMimes.includes(detected.mime)) {
+  if (!['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(detected.mime)) {
     throw new FileValidationError(
       `File is not a supported image (${detected.description} detected).`,
       'UNSUPPORTED_MIME'
     );
   }
 
-  // Read full buffer
-  const buffer = await file.arrayBuffer();
-  return { detected, buffer };
+  return readFullBuffer ? { detected, buffer: await file.arrayBuffer() } : { detected };
 }

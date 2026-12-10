@@ -5,35 +5,36 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "FileFix — Fast, Private, Free File Utility",
   description: "Fix, convert, compress, and organize everyday files directly in your browser. 100% private, zero server uploads for core tools.",
+  icons: { icon: "data:," },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const NAV_LINKS = [
+  { href: "/convert-files", label: "Convert Files" },
+  { href: "/image-studio", label: "Image Studio" },
+  { href: "/application-studio", label: "Application Studio" },
+  { href: "/pdf-studio", label: "PDF Studio" },
+  { href: "/extract-text", label: "Extract Text" },
+];
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
-        <header className="border-b border-slate-200 bg-white sticky top-0 z-50">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-            <Link href="/" className="flex items-center gap-2 text-xl font-bold tracking-tight text-blue-600">
-              <span className="bg-blue-600 text-white rounded-lg p-1.5 shadow-sm text-sm">FF</span>
-              <span>FileFix</span>
+      <body className="min-h-screen flex flex-col bg-white text-neutral-900 antialiased">
+        <header className="border-b border-red-200 bg-white sticky top-0 z-50">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+            <Link href="/" className="text-xl font-extrabold tracking-tight text-red-600">
+              FileFix
             </Link>
-            <nav className="flex items-center gap-4 text-sm font-medium text-slate-600">
-              <Link href="/convert-files" className="hover:text-blue-600 transition-colors">Convert Files</Link>
-              <Link href="/image-studio" className="hover:text-blue-600 transition-colors">Image Studio</Link>
-              <Link href="/application-studio" className="hover:text-blue-600 transition-colors">Application Studio</Link>
-              <Link href="/pdf-studio" className="hover:text-blue-600 transition-colors">PDF Studio</Link>
-              <Link href="/extract-text" className="hover:text-blue-600 transition-colors">Extract Text</Link>
+            <nav className="flex items-center gap-4 text-sm font-medium text-neutral-700 overflow-x-auto">
+              {NAV_LINKS.map((item) => (
+                <Link key={item.href} href={item.href} className="hover:text-red-600 transition-colors whitespace-nowrap">
+                  {item.label}
+                </Link>
+              ))}
             </nav>
-            <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                100% In-Browser Privacy
-              </span>
-            </div>
+            <span className="hidden sm:inline-block px-2.5 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 whitespace-nowrap">
+              100% In-Browser Privacy
+            </span>
           </div>
         </header>
 
@@ -41,10 +42,10 @@ export default function RootLayout({
           {children}
         </main>
 
-        <footer className="border-t border-slate-200 bg-white py-6 mt-auto">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <footer className="border-t border-neutral-200 bg-white py-5 mt-auto">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-500">
             <p>© {new Date().getFullYear()} FileFix. Privacy-by-default file utility platform.</p>
-            <p className="flex items-center gap-4">
+            <p className="flex items-center gap-3">
               <span>Local-first processing</span>
               <span>•</span>
               <span>Zero server retention</span>

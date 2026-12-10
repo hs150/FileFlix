@@ -7,9 +7,6 @@ import {
 } from '../types';
 import { clampCropBox } from './image-math';
 
-/**
- * Encodes a canvas to a Blob with error handling
- */
 export function canvasToBlob(
   canvas: HTMLCanvasElement,
   format: SupportedOutputFormat,
@@ -18,13 +15,7 @@ export function canvasToBlob(
   return new Promise((resolve, reject) => {
     try {
       canvas.toBlob(
-        (blob) => {
-          if (blob) {
-            resolve(blob);
-          } else {
-            reject(new Error(`Failed to encode image to ${format}`));
-          }
-        },
+        (blob) => (blob ? resolve(blob) : reject(new Error(`Failed to encode image to ${format}`))),
         format,
         quality
       );
@@ -34,9 +25,6 @@ export function canvasToBlob(
   });
 }
 
-/**
- * Loads an image from Blob, respecting EXIF orientation where supported.
- */
 export async function loadImageElement(source: Blob): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(source);
@@ -58,65 +46,48 @@ export interface ProcessImageOptions {
   resize: ResizeSettings;
   crop: CropSettings;
   compression: CompressionSettings;
+  padWhite?: { width: number; height: number };
   onProgress?: (message: string) => void;
   signal?: AbortSignal;
 }
 
-/**
- * Dispatches image processing to a background Web Worker (OffscreenCanvas) if available,
- * otherwise executes on the main thread canvas.
- */
-export async function processImageLocally(
-  options: ProcessImageOptions
-): Promise<ProcessingResult> {
-  const { sourceBlob, resize, crop, compression, onProgress, signal } = options;
-
-  // Check if Web Worker and OffscreenCanvas are supported
-  const supportsWorker =
-    typeof window !== 'undefined' &&
-    typeof Worker !== 'undefined' &&
-    typeof OffscreenCanvas !== 'undefined';
-
-  if (supportsWorker) {
-    try {
-      return await processInWorker(options);
-    } catch (workerErr) {
-      console.warn('Web Worker processing failed or unsupported, falling back to main thread canvas:', workerErr);
-      return processOnMainThread(options);
-    }
-  }
-
-  return processOnMainThread(options);
+// Persistent warm worker pool to eliminate per-call Worker startup overhead
+interface WorkerJob {
+  resolve: (result: ProcessingResult) => void;
+  reject: (err: Error) => void;
+  onProgress?: (message: string) => void;
 }
 
-/**
- * Executes image processing inside a dedicated Web Worker.
- */
-function processInWorker(options: ProcessImageOptions): Promise<ProcessingResult> {
-  return new Promise((resolve, reject) => {
-    const { sourceBlob, resize, crop, compression, onProgress, signal } = options;
-    const worker = new Worker(new URL('../workers/image.worker.ts', import.meta.url));
-    const jobId = Math.random().toString(36).substring(2, 9);
+let sharedWorker: Worker | null = null;
+const activeJobs = new Map<string, WorkerJob>();
+let jobSeq = 0;
 
-    if (signal) {
-      signal.addEventListener('abort', () => {
-        worker.terminate();
-        reject(new Error('Image processing aborted by user.'));
-      });
-    }
+function resetSharedWorker(reason?: Error) {
+  if (sharedWorker) {
+    sharedWorker.terminate();
+    sharedWorker = null;
+  }
+  if (reason && activeJobs.size > 0) {
+    for (const [, job] of activeJobs) job.reject(reason);
+    activeJobs.clear();
+  }
+}
 
-    worker.onmessage = (e: MessageEvent) => {
+function getSharedWorker(): Worker {
+  if (!sharedWorker) {
+    sharedWorker = new Worker(new URL('../workers/image.worker.ts', import.meta.url));
+    sharedWorker.onmessage = (e: MessageEvent) => {
       const data = e.data;
-      if (data.id !== jobId) return;
+      const job = activeJobs.get(data.id);
+      if (!job) return;
 
       if (data.type === 'PROGRESS') {
-        onProgress?.(data.message);
+        job.onProgress?.(data.message);
       } else if (data.type === 'SUCCESS') {
-        worker.terminate();
-        const url = URL.createObjectURL(data.blob);
-        resolve({
+        activeJobs.delete(data.id);
+        job.resolve({
           blob: data.blob,
-          url,
+          url: URL.createObjectURL(data.blob),
           width: data.width,
           height: data.height,
           sizeBytes: data.sizeBytes,
@@ -126,38 +97,65 @@ function processInWorker(options: ProcessImageOptions): Promise<ProcessingResult
           targetSizeExplanation: data.targetSizeExplanation,
         });
       } else if (data.type === 'ERROR') {
-        worker.terminate();
-        reject(new Error(data.error));
+        activeJobs.delete(data.id);
+        job.reject(new Error(data.error));
       }
     };
-
-    worker.onerror = (err) => {
-      worker.terminate();
-      reject(new Error(err.message || 'Worker runtime error.'));
+    sharedWorker.onerror = (err) => {
+      resetSharedWorker(new Error(err.message || 'Worker runtime error.'));
     };
+  }
+  return sharedWorker;
+}
 
-    worker.postMessage({
-      id: jobId,
-      sourceBlob,
-      resize,
-      crop,
-      compression,
-    });
+export async function processImageLocally(options: ProcessImageOptions): Promise<ProcessingResult> {
+  const supportsWorker =
+    typeof window !== 'undefined' &&
+    typeof Worker !== 'undefined' &&
+    typeof OffscreenCanvas !== 'undefined';
+
+  if (supportsWorker) {
+    try {
+      return await processInWorker(options);
+    } catch (workerErr) {
+      if (options.signal?.aborted) throw workerErr;
+      console.warn('Web Worker fallback to main thread canvas:', workerErr);
+      return processOnMainThread(options);
+    }
+  }
+
+  return processOnMainThread(options);
+}
+
+function processInWorker(options: ProcessImageOptions): Promise<ProcessingResult> {
+  return new Promise((resolve, reject) => {
+    const { sourceBlob, resize, crop, compression, padWhite, onProgress, signal } = options;
+    const worker = getSharedWorker();
+    const jobId = `job-${++jobSeq}`;
+
+    if (signal) {
+      signal.addEventListener(
+        'abort',
+        () => {
+          activeJobs.delete(jobId);
+          resetSharedWorker();
+          reject(new Error('Image processing aborted by user.'));
+        },
+        { once: true }
+      );
+    }
+
+    activeJobs.set(jobId, { resolve, reject, onProgress });
+    worker.postMessage({ id: jobId, sourceBlob, resize, crop, compression, padWhite });
   });
 }
 
-/**
- * Fallback processing on the main thread canvas.
- */
-async function processOnMainThread(
-  options: ProcessImageOptions
-): Promise<ProcessingResult> {
+async function processOnMainThread(options: ProcessImageOptions): Promise<ProcessingResult> {
   const startTime = performance.now();
-  const { sourceBlob, resize, crop, compression, onProgress } = options;
+  const { sourceBlob, resize, crop, compression, padWhite, onProgress } = options;
 
   onProgress?.('Decoding image in browser memory...');
   const img = await loadImageElement(sourceBlob);
-
   const origWidth = img.naturalWidth || img.width;
   const origHeight = img.naturalHeight || img.height;
 
@@ -165,7 +163,6 @@ async function processOnMainThread(
     throw new Error('Image has zero dimensions.');
   }
 
-  // 1. Determine Crop Region
   let cropX = 0;
   let cropY = 0;
   let cropW = origWidth;
@@ -179,11 +176,10 @@ async function processOnMainThread(
     cropH = clamped.height;
   }
 
-  // 2. Determine Output Dimensions
-  let finalWidth = cropW;
-  let finalHeight = cropH;
+  let finalWidth = padWhite ? Math.max(1, Math.round(padWhite.width)) : cropW;
+  let finalHeight = padWhite ? Math.max(1, Math.round(padWhite.height)) : cropH;
 
-  if (resize.enabled) {
+  if (!padWhite && resize.enabled) {
     if (resize.width > 0 && resize.height > 0) {
       finalWidth = Math.round(resize.width);
       finalHeight = Math.round(resize.height);
@@ -199,30 +195,34 @@ async function processOnMainThread(
   finalWidth = Math.max(1, finalWidth);
   finalHeight = Math.max(1, finalHeight);
 
-  // 3. Render onto Canvas
   onProgress?.('Rendering transformations on canvas...');
   const canvas = document.createElement('canvas');
   canvas.width = finalWidth;
   canvas.height = finalHeight;
   const ctx = canvas.getContext('2d', { willReadFrequently: false });
-
-  if (!ctx) {
-    throw new Error('Failed to acquire 2D rendering context for Canvas.');
-  }
+  if (!ctx) throw new Error('Failed to acquire 2D rendering context for Canvas.');
 
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = 'high';
 
-  if (compression.format === 'image/jpeg') {
+  if (compression.format === 'image/jpeg' || padWhite) {
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, finalWidth, finalHeight);
   } else {
     ctx.clearRect(0, 0, finalWidth, finalHeight);
   }
 
-  ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, finalWidth, finalHeight);
+  if (padWhite) {
+    const scale = Math.min(finalWidth / cropW, finalHeight / cropH);
+    const drawWidth = Math.max(1, Math.round(cropW * scale));
+    const drawHeight = Math.max(1, Math.round(cropH * scale));
+    const destX = Math.max(0, Math.round((finalWidth - drawWidth) / 2));
+    const destY = Math.max(0, Math.round((finalHeight - drawHeight) / 2));
+    ctx.drawImage(img, cropX, cropY, cropW, cropH, destX, destY, drawWidth, drawHeight);
+  } else {
+    ctx.drawImage(img, cropX, cropY, cropW, cropH, 0, 0, finalWidth, finalHeight);
+  }
 
-  // 4. Encode & Optimize
   let finalBlob: Blob;
   let targetAchieved: boolean | undefined = undefined;
   let explanation: string | undefined = undefined;
@@ -233,11 +233,9 @@ async function processOnMainThread(
 
     if (compression.format === 'image/png') {
       finalBlob = await canvasToBlob(canvas, compression.format, 1.0);
-      if (finalBlob.size > targetBytes) {
-        targetAchieved = false;
+      targetAchieved = finalBlob.size <= targetBytes;
+      if (!targetAchieved) {
         explanation = `PNG is a lossless format and could not be compressed to ${compression.targetSizeKb} KB without format conversion to WebP/JPEG or dimension downscaling.`;
-      } else {
-        targetAchieved = true;
       }
     } else {
       let low = 0.05;
@@ -248,7 +246,7 @@ async function processOnMainThread(
         finalBlob = bestBlob;
         targetAchieved = true;
       } else {
-        for (let step = 0; step < 7; step++) {
+        for (let step = 0; step < 5; step++) {
           const mid = (low + high) / 2;
           const candidateBlob = await canvasToBlob(canvas, compression.format, mid);
           if (candidateBlob.size <= targetBytes) {
@@ -276,7 +274,6 @@ async function processOnMainThread(
             while (scaleFactor < 0.95 && scaleFactor > 0.1 && currentBlob.size > targetBytes) {
               const scaledW = Math.max(1, Math.round(scaleCanvas.width * scaleFactor));
               const scaledH = Math.max(1, Math.round(scaleCanvas.height * scaleFactor));
-
               const tempCanvas = document.createElement('canvas');
               tempCanvas.width = scaledW;
               tempCanvas.height = scaledH;
@@ -291,11 +288,19 @@ async function processOnMainThread(
               tempCtx.imageSmoothingQuality = 'high';
               tempCtx.drawImage(scaleCanvas, 0, 0, scaledW, scaledH);
 
+              if (scaleCanvas !== canvas) {
+                scaleCanvas.width = 0;
+                scaleCanvas.height = 0;
+              }
               currentBlob = await canvasToBlob(tempCanvas, compression.format, 0.7);
               finalWidth = scaledW;
               finalHeight = scaledH;
               scaleCanvas = tempCanvas;
               scaleFactor *= 0.9;
+            }
+            if (scaleCanvas !== canvas) {
+              scaleCanvas.width = 0;
+              scaleCanvas.height = 0;
             }
 
             finalBlob = currentBlob;
@@ -319,17 +324,14 @@ async function processOnMainThread(
   canvas.width = 0;
   canvas.height = 0;
 
-  const url = URL.createObjectURL(finalBlob);
-  const processingTimeMs = Math.round(performance.now() - startTime);
-
   return {
     blob: finalBlob,
-    url,
+    url: URL.createObjectURL(finalBlob),
     width: finalWidth,
     height: finalHeight,
     sizeBytes: finalBlob.size,
     format: compression.format,
-    processingTimeMs,
+    processingTimeMs: Math.round(performance.now() - startTime),
     targetSizeAchieved: targetAchieved,
     targetSizeExplanation: explanation,
   };

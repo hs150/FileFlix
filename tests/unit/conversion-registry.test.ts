@@ -1,91 +1,66 @@
 import { describe, it, expect } from 'vitest';
 import {
-  CONVERSION_CAPABILITY_REGISTRY,
-  getVerifiedConversions,
-  getConversionById,
-  getSupportedConversionsForMime,
-  isConversionSupported,
-  findConversion,
-} from '@/features/converter/lib/registry';
+  SUPPORTED_FILE_FORMATS,
+  UNIVERSAL_CONVERSION_REGISTRY,
+  getAvailableOutputsForFormat,
+  findConversionDefinition,
+} from '@/features/conversion-engine/core/conversion-registry';
 
 describe('Conversion Capability Registry', () => {
   it('contains comprehensive metadata for all registered conversions', () => {
-    expect(CONVERSION_CAPABILITY_REGISTRY.length).toBeGreaterThan(0);
+    expect(UNIVERSAL_CONVERSION_REGISTRY.length).toBeGreaterThanOrEqual(20);
 
-    for (const def of CONVERSION_CAPABILITY_REGISTRY) {
+    for (const def of UNIVERSAL_CONVERSION_REGISTRY) {
       expect(def.id).toBeTruthy();
-      expect(def.name).toBeTruthy();
-      expect(def.description).toBeTruthy();
-      expect(def.inputMime).toContain('/');
-      expect(def.outputMime).toContain('/');
+      expect(def.inputFormat).toBeTruthy();
+      expect(def.outputFormat).toBeTruthy();
       expect(def.inputExtension).toBeTruthy();
       expect(def.outputExtension).toBeTruthy();
-      expect(def.engine).toBeTruthy();
-      expect(typeof def.isBrowserLocal).toBe('boolean');
-      expect(typeof def.preservesLossless).toBe('boolean');
-      expect(typeof def.preservesTransparency).toBe('boolean');
-      expect(typeof def.preservesAnimation).toBe('boolean');
-      expect(Array.isArray(def.knownLimitations)).toBe(true);
-      expect(def.knownLimitations.length).toBeGreaterThan(0);
+      expect(def.engineId).toBeTruthy();
+      expect(def.executionMode).toBe('browser');
+      expect(Array.isArray(def.limitations)).toBe(true);
       expect(def.lossinessExplanation).toBeTruthy();
-      expect(['VERIFIED_LOCAL', 'PLANNED', 'UNSUPPORTED']).toContain(def.verificationStatus);
+      expect(['supported', 'experimental', 'planned']).toContain(def.status);
     }
   });
 
-  it('guarantees that all VERIFIED_LOCAL conversions run browser-locally with zero server requirement', () => {
-    const verified = getVerifiedConversions();
-    expect(verified.length).toBeGreaterThanOrEqual(10);
-
-    for (const def of verified) {
-      expect(def.isBrowserLocal).toBe(true);
-      expect(def.verificationStatus).toBe('VERIFIED_LOCAL');
-      expect(def.maxTestedSizeBytes).toBeGreaterThan(0);
+  it('guarantees all registered conversions run 100% browser-locally', () => {
+    for (const def of UNIVERSAL_CONVERSION_REGISTRY) {
+      expect(def.executionMode).toBe('browser');
+      expect(def.status).toBe('supported');
+      expect(def.maxInputBytes).toBeGreaterThan(0);
     }
   });
 
-  it('correctly maps supported conversions for JPEG', () => {
-    const jpegConversions = getSupportedConversionsForMime('image/jpeg');
-    const targetMimes = jpegConversions.map((c) => c.outputMime);
+  it('correctly maps supported outputs for JPEG, PNG, and PDF', () => {
+    const jpegTargets = getAvailableOutputsForFormat('jpeg').map((c) => c.mime);
+    expect(jpegTargets).toContain('image/png');
+    expect(jpegTargets).toContain('image/webp');
+    expect(jpegTargets).toContain('application/pdf');
+    expect(jpegTargets).not.toContain('video/mp4');
 
-    expect(targetMimes).toContain('image/png');
-    expect(targetMimes).toContain('image/webp');
-    expect(targetMimes).toContain('application/pdf');
-    expect(targetMimes).not.toContain('video/mp4');
+    const pngTargets = getAvailableOutputsForFormat('png').map((c) => c.mime);
+    expect(pngTargets).toContain('image/jpeg');
+    expect(pngTargets).toContain('image/webp');
+    expect(pngTargets).toContain('application/pdf');
+
+    const pdfTargets = getAvailableOutputsForFormat('pdf').map((c) => c.mime);
+    expect(pdfTargets).toContain('image/jpeg');
+    expect(pdfTargets).toContain('image/png');
+    expect(pdfTargets).not.toContain('image/webp');
   });
 
-  it('correctly maps supported conversions for PNG', () => {
-    const pngConversions = getSupportedConversionsForMime('image/png');
-    const targetMimes = pngConversions.map((c) => c.outputMime);
+  it('rejects unsupported or unverified conversions and looks up valid pairs', () => {
+    expect(findConversionDefinition('jpeg', 'mp4')).toBeUndefined();
+    expect(findConversionDefinition('pdf', 'xlsx')).toBeUndefined();
+    expect(findConversionDefinition('png', 'txt')).toBeUndefined();
 
-    expect(targetMimes).toContain('image/jpeg');
-    expect(targetMimes).toContain('image/webp');
-    expect(targetMimes).toContain('application/pdf');
-  });
-
-  it('correctly maps supported conversions for PDF', () => {
-    const pdfConversions = getSupportedConversionsForMime('application/pdf');
-    const targetMimes = pdfConversions.map((c) => c.outputMime);
-
-    expect(targetMimes).toContain('image/jpeg');
-    expect(targetMimes).toContain('image/png');
-    expect(targetMimes).not.toContain('image/webp');
-  });
-
-  it('rejects unsupported or unverified conversions', () => {
-    expect(isConversionSupported('image/jpeg', 'video/mp4')).toBe(false);
-    expect(isConversionSupported('application/pdf', 'application/vnd.ms-excel')).toBe(false);
-    expect(isConversionSupported('image/png', 'text/plain')).toBe(false);
-  });
-
-  it('retrieves conversion by ID and specific MIME pair correctly', () => {
-    const pngToJpg = getConversionById('png-to-jpg');
+    const pngToJpg = findConversionDefinition('png', 'jpeg');
     expect(pngToJpg).toBeDefined();
-    expect(pngToJpg?.inputMime).toBe('image/png');
-    expect(pngToJpg?.outputMime).toBe('image/jpeg');
-    expect(pngToJpg?.preservesTransparency).toBe(false);
+    expect(pngToJpg?.fidelity).toBe('lossy');
 
-    const found = findConversion('image/jpeg', 'application/pdf');
-    expect(found).toBeDefined();
-    expect(found?.id).toBe('jpg-to-pdf');
+    const jpgToPdf = findConversionDefinition('jpeg', 'pdf');
+    expect(jpgToPdf).toBeDefined();
+    expect(SUPPORTED_FILE_FORMATS.length).toBeGreaterThan(15);
   });
 });

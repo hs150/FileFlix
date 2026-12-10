@@ -50,8 +50,10 @@ function dateToDosTime(date: Date): { time: number; date: number } {
  * Creates a standard uncompressed ZIP archive (Store method).
  * Perfectly valid in Windows Explorer, macOS Archive Utility, Linux unzip, and 7-Zip.
  */
+const SHARED_TEXT_ENCODER = new TextEncoder();
+
 export function createZipArchive(files: ZipFileInput[]): Uint8Array {
-  const encoder = new TextEncoder();
+  const encoder = SHARED_TEXT_ENCODER;
   const now = new Date();
   const { time: dosTime, date: dosDate } = dateToDosTime(now);
 

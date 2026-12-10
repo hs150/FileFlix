@@ -1,25 +1,25 @@
 /**
  * FileFix Dedicated Image Processing Web Worker
- * Performs heavy canvas transforms and iterative compression off the main UI thread.
+ * Performs canvas transforms, single-pass padding, and iterative compression off the main thread.
  */
 
 self.onmessage = async (e: MessageEvent) => {
-  const { id, sourceBlob, resize, crop, compression } = e.data;
+  const { id, sourceBlob, resize, crop, compression, padWhite } = e.data;
   const startTime = performance.now();
 
   try {
     self.postMessage({ id, type: 'PROGRESS', message: 'Decoding image in Web Worker...' });
 
-    // Use createImageBitmap inside worker (respects EXIF orientation)
     const bitmap = await createImageBitmap(sourceBlob, { imageOrientation: 'from-image' });
     const origWidth = bitmap.width;
     const origHeight = bitmap.height;
 
     if (origWidth === 0 || origHeight === 0) {
+      bitmap.close();
       throw new Error('Image bitmap has zero dimensions.');
     }
 
-    // 1. Calculate Crop
+    // 1. Crop or Pad Calculation
     let cropX = 0;
     let cropY = 0;
     let cropW = origWidth;
@@ -32,11 +32,11 @@ self.onmessage = async (e: MessageEvent) => {
       cropH = Math.min(Math.max(crop.height, 1), origHeight - cropY);
     }
 
-    // 2. Calculate Final Dimensions
-    let finalWidth = cropW;
-    let finalHeight = cropH;
+    // 2. Final Dimensions
+    let finalWidth = padWhite ? Math.max(1, Math.round(padWhite.width)) : cropW;
+    let finalHeight = padWhite ? Math.max(1, Math.round(padWhite.height)) : cropH;
 
-    if (resize.enabled) {
+    if (!padWhite && resize.enabled) {
       if (resize.width > 0 && resize.height > 0) {
         finalWidth = Math.round(resize.width);
         finalHeight = Math.round(resize.height);
@@ -52,27 +52,37 @@ self.onmessage = async (e: MessageEvent) => {
     finalWidth = Math.max(1, finalWidth);
     finalHeight = Math.max(1, finalHeight);
 
-    // 3. Render on OffscreenCanvas
+    // 3. Render on OffscreenCanvas (Single Pass)
     self.postMessage({ id, type: 'PROGRESS', message: 'Rendering transformations on OffscreenCanvas...' });
     const canvas = new OffscreenCanvas(finalWidth, finalHeight);
     const ctx = canvas.getContext('2d', { willReadFrequently: false });
 
     if (!ctx) {
+      bitmap.close();
       throw new Error('Failed to create 2D context on OffscreenCanvas.');
     }
 
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    if (compression.format === 'image/jpeg') {
+    if (compression.format === 'image/jpeg' || padWhite) {
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, finalWidth, finalHeight);
     } else {
       ctx.clearRect(0, 0, finalWidth, finalHeight);
     }
 
-    ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, finalWidth, finalHeight);
-    bitmap.close(); // free bitmap memory immediately
+    if (padWhite) {
+      const scale = Math.min(finalWidth / cropW, finalHeight / cropH);
+      const drawWidth = Math.max(1, Math.round(cropW * scale));
+      const drawHeight = Math.max(1, Math.round(cropH * scale));
+      const destX = Math.max(0, Math.round((finalWidth - drawWidth) / 2));
+      const destY = Math.max(0, Math.round((finalHeight - drawHeight) / 2));
+      ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, destX, destY, drawWidth, drawHeight);
+    } else {
+      ctx.drawImage(bitmap, cropX, cropY, cropW, cropH, 0, 0, finalWidth, finalHeight);
+    }
+    bitmap.close();
 
     // 4. Encode & Optimize
     let finalBlob: Blob;
@@ -89,14 +99,11 @@ self.onmessage = async (e: MessageEvent) => {
 
       if (compression.format === 'image/png') {
         finalBlob = await canvas.convertToBlob({ type: 'image/png' });
-        if (finalBlob.size > targetBytes) {
-          targetAchieved = false;
+        targetAchieved = finalBlob.size <= targetBytes;
+        if (!targetAchieved) {
           explanation = `PNG is lossless and could not reach ${compression.targetSizeKb} KB without dimension downscaling or format conversion.`;
-        } else {
-          targetAchieved = true;
         }
       } else {
-        // Binary search across quality levels
         let low = 0.05;
         let high = 0.98;
         let bestBlob = await canvas.convertToBlob({ type: compression.format, quality: high });
@@ -105,7 +112,7 @@ self.onmessage = async (e: MessageEvent) => {
           finalBlob = bestBlob;
           targetAchieved = true;
         } else {
-          for (let step = 0; step < 7; step++) {
+          for (let step = 0; step < 5; step++) {
             const mid = (low + high) / 2;
             const candidateBlob = await canvas.convertToBlob({ type: compression.format, quality: mid });
             if (candidateBlob.size <= targetBytes) {
@@ -133,7 +140,6 @@ self.onmessage = async (e: MessageEvent) => {
               while (scaleFactor < 0.95 && scaleFactor > 0.1 && currentBlob.size > targetBytes) {
                 const scaledW = Math.max(1, Math.round(scaleCanvas.width * scaleFactor));
                 const scaledH = Math.max(1, Math.round(scaleCanvas.height * scaleFactor));
-
                 const tempCanvas = new OffscreenCanvas(scaledW, scaledH);
                 const tempCtx = tempCanvas.getContext('2d');
                 if (!tempCtx) break;
@@ -146,11 +152,19 @@ self.onmessage = async (e: MessageEvent) => {
                 tempCtx.imageSmoothingQuality = 'high';
                 tempCtx.drawImage(scaleCanvas, 0, 0, scaledW, scaledH);
 
+                if (scaleCanvas !== canvas) {
+                  scaleCanvas.width = 0;
+                  scaleCanvas.height = 0;
+                }
                 currentBlob = await tempCanvas.convertToBlob({ type: compression.format, quality: 0.7 });
                 finalWidth = scaledW;
                 finalHeight = scaledH;
                 scaleCanvas = tempCanvas;
                 scaleFactor *= 0.9;
+              }
+              if (scaleCanvas !== canvas) {
+                scaleCanvas.width = 0;
+                scaleCanvas.height = 0;
               }
 
               finalBlob = currentBlob;
@@ -178,7 +192,8 @@ self.onmessage = async (e: MessageEvent) => {
       });
     }
 
-    const processingTimeMs = Math.round(performance.now() - startTime);
+    canvas.width = 0;
+    canvas.height = 0;
 
     self.postMessage({
       id,
@@ -188,7 +203,7 @@ self.onmessage = async (e: MessageEvent) => {
       height: finalHeight,
       sizeBytes: finalBlob.size,
       format: compression.format,
-      processingTimeMs,
+      processingTimeMs: Math.round(performance.now() - startTime),
       targetSizeAchieved: targetAchieved,
       targetSizeExplanation: explanation,
     });

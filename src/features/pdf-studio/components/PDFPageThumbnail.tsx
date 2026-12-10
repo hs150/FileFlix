@@ -3,14 +3,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { PDFThumbnailService } from '../lib/pdf-thumbnail-queue';
 import { ThumbnailResult } from '../types';
-import { Loader2, AlertCircle, FileText } from 'lucide-react';
 
 interface PDFPageThumbnailProps {
   thumbnailService: PDFThumbnailService | null;
-  pageNumber: number; // 1-based index
+  pageNumber: number;
   pageWidth?: number;
   pageHeight?: number;
-  rotation?: number; // current page rotation (0, 90, 180, 270)
+  rotation?: number;
   className?: string;
 }
 
@@ -25,21 +24,10 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const [thumbnail, setThumbnail] = useState<ThumbnailResult | null>(null);
   const [status, setStatus] = useState<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  // Compute estimated aspect ratio for placeholder skeleton
   const isLandscapeBase = (pageWidth || 595) > (pageHeight || 842);
   const isTransposed = rotation === 90 || rotation === 270;
   const isEffectivelyLandscape = isTransposed ? !isLandscapeBase : isLandscapeBase;
-
-  const baseRatio =
-    pageWidth && pageHeight && pageHeight > 0
-      ? pageWidth / pageHeight
-      : isLandscapeBase
-      ? 1.414
-      : 0.707;
-
-  const effectiveRatio = isTransposed ? 1 / baseRatio : baseRatio;
 
   useEffect(() => {
     if (!thumbnailService) {
@@ -48,25 +36,22 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
       return;
     }
 
-    // Check if already in cache
-    if (thumbnailService.hasCached(pageNumber)) {
-      const cached = thumbnailService.getCached(pageNumber);
-      if (cached) {
-        setThumbnail(cached);
-        setStatus('loaded');
-        return;
-      }
+    const cached = thumbnailService.hasCached(pageNumber) ? thumbnailService.getCached(pageNumber) : undefined;
+    if (cached) {
+      setThumbnail(cached);
+      setStatus('loaded');
+      return;
     }
 
     let isMounted = true;
     let observer: IntersectionObserver | null = null;
     let inProgress = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
 
     const startLoading = (priority: number) => {
-      if (!isMounted) return;
+      if (!isMounted || inProgress) return;
       inProgress = true;
       setStatus('loading');
-      setErrorMsg(null);
 
       thumbnailService
         .requestThumbnail(pageNumber, priority)
@@ -77,117 +62,85 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
             setStatus('loaded');
           }
         })
-        .catch((err) => {
+        .catch(() => {
           inProgress = false;
-          if (isMounted) {
-            console.warn(`Thumbnail failed for page ${pageNumber}:`, err);
-            setErrorMsg(err instanceof Error ? err.message : 'Render failed');
-            setStatus('error');
-          }
+          if (isMounted) setStatus('error');
         });
     };
 
-    // Use IntersectionObserver for lazy-rendering visible pages first
-    let timer: ReturnType<typeof setTimeout> | null = null;
     if (typeof IntersectionObserver !== 'undefined' && containerRef.current) {
       observer = new IntersectionObserver(
         (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              if (timer) clearTimeout(timer);
-              startLoading(1); // high priority for visible pages
-              if (observer && containerRef.current) {
-                observer.unobserve(containerRef.current);
-              }
-              break;
-            }
+          if (entries.some((e) => e.isIntersecting)) {
+            if (timer) clearTimeout(timer);
+            startLoading(1);
+            observer?.disconnect();
           }
         },
-        {
-          rootMargin: '200px', // trigger shortly before entering viewport
-          threshold: 0.01,
-        }
+        { rootMargin: '200px', threshold: 0.01 }
       );
-
       observer.observe(containerRef.current);
-
-      // Headless / immediate fallback: if observer hasn't fired within 400ms, start rendering
-      timer = setTimeout(() => {
-        if (isMounted && !inProgress) {
-          startLoading(0);
-        }
-      }, 400);
+      timer = setTimeout(() => startLoading(0), 50);
     } else {
-      // Fallback: render immediately if IntersectionObserver is unavailable (e.g. Node tests)
       startLoading(0);
     }
 
     return () => {
       isMounted = false;
       if (timer) clearTimeout(timer);
-      if (observer) {
-        observer.disconnect();
-      }
-      // Cancel pending task if not completed
-      if (inProgress) {
-        thumbnailService.cancelThumbnail(pageNumber);
-      }
+      observer?.disconnect();
+      if (inProgress) thumbnailService.cancelThumbnail(pageNumber);
     };
   }, [thumbnailService, pageNumber]);
 
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-center justify-center bg-white rounded shadow-xs overflow-hidden ${className}`}
+      className={`relative flex items-center justify-center bg-white rounded overflow-hidden ${className}`}
       style={{
         width: isEffectivelyLandscape ? '140px' : '105px',
         height: isEffectivelyLandscape ? '105px' : '140px',
       }}
     >
-      {/* Loading Skeleton */}
       {status === 'loading' && (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-slate-50 border border-slate-200 animate-pulse text-slate-400 p-2">
-          <Loader2 className="w-5 h-5 animate-spin text-indigo-500 mb-1" />
-          <span className="text-[10px] font-semibold text-slate-400">Loading...</span>
+        <div className="w-full h-full flex items-center justify-center bg-neutral-50 border border-neutral-200 text-red-600 p-2">
+          <span className="text-[10px] font-semibold">Loading...</span>
         </div>
       )}
 
-      {/* Idle Skeleton (Waiting for scroll into view) */}
       {status === 'idle' && (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-slate-50 border border-slate-200 text-slate-300 p-2">
-          <FileText className="w-6 h-6 opacity-30 mb-1" />
-          <span className="text-[9px] font-medium text-slate-400">P.{pageNumber}</span>
+        <div className="w-full h-full flex items-center justify-center bg-neutral-50 border border-neutral-200 text-neutral-400 p-2">
+          <span className="text-[10px] font-medium">Page {pageNumber}</span>
         </div>
       )}
 
-      {/* Loaded Actual Page Thumbnail */}
       {status === 'loaded' && thumbnail && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
           src={thumbnail.dataUrl}
           alt={`PDF Page ${pageNumber} Preview`}
           loading="lazy"
-          className="w-full h-full object-contain pointer-events-none select-none transition-opacity duration-200"
+          className="w-full h-full object-contain pointer-events-none select-none"
         />
       )}
 
-      {/* Error Fallback */}
       {status === 'error' && (
-        <div className="w-full h-full flex flex-col items-center justify-center bg-red-50/50 border border-red-200 text-red-500 p-2 text-center">
-          <AlertCircle className="w-5 h-5 mb-1" />
+        <div className="w-full h-full flex flex-col items-center justify-center bg-red-50 border border-red-200 text-red-700 p-2 text-center">
           <span className="text-[9px] font-semibold">Preview error</span>
           <button
             type="button"
             onClick={() => {
-              if (thumbnailService) {
-                setStatus('loading');
-                thumbnailService.requestThumbnail(pageNumber, 1).then((res) => {
+              if (!thumbnailService) return;
+              setStatus('loading');
+              thumbnailService
+                .requestThumbnail(pageNumber, 1)
+                .then((res) => {
                   setThumbnail(res);
                   setStatus('loaded');
-                });
-              }
+                })
+                .catch(() => setStatus('error'));
             }}
-            className="mt-1 text-[8px] underline text-indigo-600 hover:text-indigo-800"
+            className="mt-1 text-[9px] underline text-red-600"
           >
             Retry
           </button>
