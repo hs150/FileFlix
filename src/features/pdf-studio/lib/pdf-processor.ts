@@ -59,7 +59,7 @@ export async function loadPDFInfo(buffer: ArrayBuffer, file: File): Promise<PDFI
     const errorStr = String(err);
     if (errorStr.toLowerCase().includes('encrypt') || errorStr.toLowerCase().includes('password')) {
       throw new PDFProcessingError(
-        'This PDF document is encrypted or password-protected. FileFix does not bypass encryption to protect document security.',
+        'This PDF document is encrypted or password-protected. FileFlix does not bypass encryption to protect document security.',
         'ENCRYPTED_PDF'
       );
     }

@@ -33,7 +33,7 @@ export class ResourceLimitError extends ConversionError {
 export class UnsupportedConversionError extends ConversionError {
   constructor(inputFormat: string, outputFormat: string) {
     super(
-      `Conversion from format "${inputFormat}" to "${outputFormat}" is not currently supported locally in FileFix.`,
+      `Conversion from format "${inputFormat}" to "${outputFormat}" is not currently supported locally in FileFlix.`,
       'UNSUPPORTED_CONVERSION',
       { inputFormat, outputFormat }
     );

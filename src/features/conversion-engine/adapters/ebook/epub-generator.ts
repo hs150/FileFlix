@@ -15,7 +15,7 @@ export interface CreateEpubOptions {
 export function createEpubFromText(content: string, isHtml: boolean = false, options?: CreateEpubOptions): Uint8Array {
   const encoder = new TextEncoder();
   const title = options?.title || 'Document';
-  const author = options?.author || 'FileFix';
+  const author = options?.author || 'FileFlix';
   const lang = options?.language || 'en';
   const bookId = 'urn:uuid:' + generateUuid();
 

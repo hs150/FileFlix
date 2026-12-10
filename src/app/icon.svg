@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FileFlix FF monogram">
+  <defs>
+    <linearGradient id="ff-bg" x1="8" y1="6" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E2D33" />
+      <stop offset="55%" stop-color="#081C20" />
+      <stop offset="100%" stop-color="#050F12" />
+    </linearGradient>
+    <linearGradient id="ff-stroke" x1="4" y1="4" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#225760" />
+      <stop offset="100%" stop-color="#0D2C32" />
+    </linearGradient>
+    <linearGradient id="ff-amber" x1="16" y1="14" x2="50" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="45%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D9531E" />
+    </linearGradient>
+    <linearGradient id="ff-bronze" x1="28" y1="20" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="60%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#9A3412" />
+    </linearGradient>
+  </defs>
+  <!-- Clipped document shield with subtle corner fold -->
+  <path d="M12 6 H44 L58 20 V52 C58 55.314 55.314 58 52 58 H12 C8.686 58 6 55.314 6 52 V12 C6 8.686 8.686 6 12 6 Z" fill="url(#ff-bg)" stroke="url(#ff-stroke)" stroke-width="2" />
+  <!-- Folded document corner accent -->
+  <path d="M44 6 V16 C44 18.209 45.791 20 48 20 H58" fill="#133D45" fill-opacity="0.7" />
+  <!-- Primary F (front warm amber-orange) -->
+  <path d="M15 16 H39 L35.5 22.5 H22 V29.5 H33.5 L30.5 35.5 H22 V48 H15 V16 Z" fill="url(#ff-amber)" />
+  <!-- Secondary interlocking F with kinetic play/convert chevron -->
+  <path d="M29 24 H50 L43 31.5 H35.5 V37.5 H44.5 L38.5 43.5 H35.5 V48 H29 V24 Z" fill="url(#ff-bronze)" fill-opacity="0.94" />
+  <!-- Crisp play/convert spark triangle at top-right F -->
+  <path d="M46 25.5 L52.5 29.5 L46 33.5 V25.5 Z" fill="#FDE68A" />
+</svg>

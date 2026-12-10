@@ -17,7 +17,7 @@ export function extractTextFromEpub(epubBuffer: ArrayBuffer | Uint8Array): {
   // 1. DRM Protection Check
   if (unzipped['META-INF/encryption.xml'] || unzipped['META-INF/rights.xml']) {
     throw new ConversionError(
-      'This EPUB publication is encrypted with Digital Rights Management (DRM). FileFix does not circumvent DRM protections.',
+      'This EPUB publication is encrypted with Digital Rights Management (DRM). FileFlix does not circumvent DRM protections.',
       'DRM_PROTECTED_EPUB'
     );
   }

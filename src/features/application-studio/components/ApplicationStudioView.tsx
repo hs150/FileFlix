@@ -89,7 +89,7 @@ export const ApplicationStudioView: React.FC = () => {
     if (!result) return;
     const a = document.createElement('a');
     a.href = result.url;
-    a.download = `filefix-${activePreset.id}-${Date.now()}.${result.format === 'image/png' ? 'png' : 'jpg'}`;
+    a.download = `fileflix-${activePreset.id}-${Date.now()}.${result.format === 'image/png' ? 'png' : 'jpg'}`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -98,7 +98,7 @@ export const ApplicationStudioView: React.FC = () => {
   const handleDownloadReport = () => {
     if (!result) return;
     const lines = [
-      'FILEFIX APPLICATION TECHNICAL COMPLIANCE REPORT',
+      'FILEFLIX APPLICATION TECHNICAL COMPLIANCE REPORT',
       `Application Profile : ${activePreset.displayName}`,
       `Issuing Authority   : ${activePreset.issuingAuthority}`,
       `Application Name    : ${activePreset.applicationName}`,
@@ -241,7 +241,7 @@ export const ApplicationStudioView: React.FC = () => {
               {activePreset.id === 'us-passport-renewal'
                 ? 'U.S. Passport Renewal rules strictly prohibit digitally edited photos.'
                 : `${activePreset.displayName} specifies physical requirements, while digital constraints depend on external consular portals.`}{' '}
-              FileFix inspects technical file properties without generating an altered submit file.
+              FileFlix inspects technical file properties without generating an altered submit file.
             </p>
           </div>
         ) : (
@@ -496,7 +496,7 @@ export const ApplicationStudioView: React.FC = () => {
                 {result.compliance.fileFixRecommendations.length > 0 && (
                   <div className="bg-bg p-4 border border-line space-y-1.5">
                     <div className="font-bold text-ink">
-                      FileFix Operational Recommendations (Distinct from Official Rules):
+                      FileFlix Operational Recommendations (Distinct from Official Rules):
                     </div>
                     <ul className="list-disc list-inside text-muted space-y-1">
                       {result.compliance.fileFixRecommendations.map((rec, i) => (

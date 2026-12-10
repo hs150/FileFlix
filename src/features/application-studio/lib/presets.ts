@@ -72,7 +72,7 @@ export const APPLICATION_PRESETS: ApplicationPreset[] = [
     defaultFittingMode: 'center-crop',
     defaultTargetKb: 200,
     fileFixRecommendations: [
-      'FileFix can center-crop and compress to 600×600 px and <=240 KB.',
+      'FileFlix can center-crop and compress to 600×600 px and <=240 KB.',
       'Ensure the original photo was taken against a plain white or off-white background with a neutral expression.',
       'Do not use beauty filters, background replacement tools, or retouching.',
     ],
@@ -125,7 +125,7 @@ export const APPLICATION_PRESETS: ApplicationPreset[] = [
     scopeAndLimitations:
       'Government rules require an original, unedited photo between 54 KB and 10 MB in JPG, JPEG, PNG, HEIC, or HEIF format. The official passport application provides its own built-in cropping and repositioning tool. The government explicitly warns against digitally altered, software-edited, or filtered photos.',
     warningNotice:
-      'INSTRUCTION & REQUIREMENTS CHECKER MODE: Do not edit or transform your photograph in FileFix for passport renewal. The U.S. government provides its own cropping tool and strictly prohibits third-party software alterations. FileFix verifies your existing file without altering it.',
+      'INSTRUCTION & REQUIREMENTS CHECKER MODE: Do not edit or transform your photograph in FileFlix for passport renewal. The U.S. government provides its own cropping tool and strictly prohibits third-party software alterations. FileFlix verifies your existing file without altering it.',
     defaultFittingMode: 'center-crop',
     defaultTargetKb: 500,
     fileFixRecommendations: [
@@ -182,7 +182,7 @@ export const APPLICATION_PRESETS: ApplicationPreset[] = [
     scopeAndLimitations:
       'Official France-Visas FAQ specifies physical photo standards: 35–40 mm width, 45 mm height, face height 32–36 mm (70–80% of image), light grey or light blue background (plain white backgrounds are often rejected by French consulates). Universal digital pixel dimensions and file size limits are not standardized in the central FAQ and depend on the external visa service portal (e.g. TLScontact, VFS Global). Custom DPI (e.g. 300 DPI -> 413×531 px; 600 DPI -> 826×1062 px) is a user-selected print-output setting, not an official digital-upload mandate.',
     warningNotice:
-      'INSTRUCTION & CHECKER MODE: France-Visas central FAQ standardizes physical photo dimensions (35×45 mm, 70–80% face height), but does NOT specify universal digital pixel dimensions or file size limits. FileFix operates in checker/instruction mode without inventing digital constraints; verify portal-specific limits on your active submission portal.',
+      'INSTRUCTION & CHECKER MODE: France-Visas central FAQ standardizes physical photo dimensions (35×45 mm, 70–80% face height), but does NOT specify universal digital pixel dimensions or file size limits. FileFlix operates in checker/instruction mode without inventing digital constraints; verify portal-specific limits on your active submission portal.',
     defaultFittingMode: 'center-crop',
     defaultTargetKb: 200,
     fileFixRecommendations: [
@@ -283,7 +283,7 @@ export const APPLICATION_PRESETS: ApplicationPreset[] = [
     scopeAndLimitations:
       'Current UPSC OTR Generic Candidate FAQ specifies: JPEG format, signature file size strictly between 20 KB and 300 KB, dimensions between 350 × 350 px min and 1000 × 1000 px max. Must be signed with black or dark ink on white paper.',
     warningNotice:
-      'SIGNATURE INTEGRITY: FileFix scales and pads your signature on a white background without altering stroke shapes, thinning lines, or applying artificial binarization.',
+      'SIGNATURE INTEGRITY: FileFlix scales and pads your signature on a white background without altering stroke shapes, thinning lines, or applying artificial binarization.',
     defaultFittingMode: 'pad-white',
     defaultTargetKb: 80,
     fileFixRecommendations: [
@@ -661,8 +661,8 @@ export function validatePresetCompliance(
       : 'Technical checks passed (Inspection Mode)';
     verdictDescription =
       preset.id === 'us-passport-renewal'
-        ? 'U.S. Passport Renewal strictly prohibits software alterations. FileFix only verifies your existing file properties without modifying or generating a transformed submit file.'
-        : `${preset.displayName} is evaluated in instruction and inspection mode. FileFix verifies baseline technical properties without generating an altered submit file.`;
+        ? 'U.S. Passport Renewal strictly prohibits software alterations. FileFlix only verifies your existing file properties without modifying or generating a transformed submit file.'
+        : `${preset.displayName} is evaluated in instruction and inspection mode. FileFlix verifies baseline technical properties without generating an altered submit file.`;
   } else if (hasTechnicalFailure) {
     overallVerdict = 'TECHNICAL_CHECKS_FAILED';
     verdictTitle = 'Technical checks failed';

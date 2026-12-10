@@ -306,19 +306,21 @@ export default function ConverterWorkspace() {
 
       <div className="space-y-4 pt-2">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-line pb-3">
-          <h3 className="font-bold text-ink text-base">Format Explorer &amp; Conversion Matrix</h3>
+          <h2 className="font-bold text-ink text-base">Format Explorer &amp; Conversion Matrix</h2>
           <span className="font-mono text-xs text-muted font-medium">Single Registry of Truth</span>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3">
           <input
             type="text"
+            aria-label="Search supported conversion formats"
             placeholder="Search formats e.g. SVG, CSV, EPUB, TAR..."
             value={explorerSearch}
             onChange={(e) => setExplorerSearch(e.target.value)}
             className="flex-1 px-3 py-2 border border-line text-xs font-medium text-ink focus:outline-none focus:ring-2 focus:ring-accent"
           />
           <select
+            aria-label="Filter conversions by category"
             value={explorerCategory}
             onChange={(e) => setExplorerCategory(e.target.value as ConversionCategory | 'all')}
             className="px-3 py-2 border border-line bg-bg text-xs font-semibold text-ink"

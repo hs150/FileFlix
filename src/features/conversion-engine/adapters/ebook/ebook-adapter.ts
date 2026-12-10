@@ -28,7 +28,7 @@ export const ebookAdapter: ConversionAdapter = {
 
       const epubBytes = createEpubFromText(content, isHtml, {
         title,
-        author: options?.author || 'FileFix Document',
+        author: options?.author || 'FileFlix Document',
         language: options?.language || 'en',
       });
 

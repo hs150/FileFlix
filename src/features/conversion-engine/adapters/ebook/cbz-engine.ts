@@ -24,7 +24,7 @@ export async function convertCbzToPdf(cbzBuffer: ArrayBuffer | Uint8Array): Prom
   imageNames.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
 
   const pdfDoc = await PDFDocument.create();
-  pdfDoc.setCreator('FileFix Comic Book Engine');
+  pdfDoc.setCreator('FileFlix Comic Book Engine');
 
   for (const name of imageNames) {
     const imgBytes = unzipped[name];

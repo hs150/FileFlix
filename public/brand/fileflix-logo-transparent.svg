@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 232 56" width="232" height="56" role="img" aria-label="FileFlix transparent logo lockup">
+  <defs>
+    <linearGradient id="tl-amber" x1="8" y1="8" x2="36" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="55%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="tl-teal" x1="20" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13424A" />
+      <stop offset="100%" stop-color="#07171A" />
+    </linearGradient>
+  </defs>
+  <path d="M8 10 H34 L30 17 H16 V25 H28 L25 31 H16 V46 H8 V10 Z" fill="url(#tl-amber)" />
+  <path d="M22 19 H46 L39 27 H30 V33 H40 L34 40 H30 V46 H22 V19 Z" fill="url(#tl-teal)" />
+  <path d="M41.5 20.5 L48.5 24.5 L41.5 28.5 V20.5 Z" fill="#F59E0B" />
+  <text x="60" y="38" font-family="'IBM Plex Sans', 'Segoe UI', system-ui, -apple-system, sans-serif" font-size="30" font-weight="700" letter-spacing="-0.8">
+    <tspan fill="#0B2226">File</tspan><tspan fill="#D9531E">Flix</tspan>
+  </text>
+</svg>

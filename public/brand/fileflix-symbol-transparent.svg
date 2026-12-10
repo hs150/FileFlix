@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="FileFlix transparent FF monogram">
+  <defs>
+    <linearGradient id="tr-amber" x1="20" y1="20" x2="96" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="55%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#B45309" />
+    </linearGradient>
+    <linearGradient id="tr-teal" x1="48" y1="36" x2="108" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#13424A" />
+      <stop offset="100%" stop-color="#07171A" />
+    </linearGradient>
+  </defs>
+  <path d="M22 22 H78 L70 37 H38 V55 H65 L58 69 H38 V104 H22 V22 Z" fill="url(#tr-amber)" />
+  <path d="M54 42 H104 L88 59 H70 V73 H92 L78 88 H70 V104 H54 V42 Z" fill="url(#tr-teal)" />
+  <path d="M94 45 L109 54 L94 63 V45 Z" fill="#F59E0B" />
+</svg>

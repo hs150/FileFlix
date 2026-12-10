@@ -62,7 +62,7 @@ export async function convertImagesToPdf(
   if (options.title) {
     pdfDoc.setTitle(options.title);
   }
-  pdfDoc.setCreator('FileFix Local Converter');
+  pdfDoc.setCreator('FileFlix Local Converter');
   pdfDoc.setProducer('pdf-lib (Browser-Local)');
 
   const warnings: string[] = [];

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="FileFlix FF symbol">
+  <defs>
+    <linearGradient id="sym-bg" x1="16" y1="12" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0E2D33" />
+      <stop offset="55%" stop-color="#081C20" />
+      <stop offset="100%" stop-color="#050F12" />
+    </linearGradient>
+    <linearGradient id="sym-border" x1="12" y1="12" x2="116" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#27636D" />
+      <stop offset="100%" stop-color="#0F3036" />
+    </linearGradient>
+    <linearGradient id="sym-amber" x1="30" y1="28" x2="98" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D" />
+      <stop offset="45%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D9531E" />
+    </linearGradient>
+    <linearGradient id="sym-bronze" x1="56" y1="44" x2="108" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB923C" />
+      <stop offset="60%" stop-color="#EA580C" />
+      <stop offset="100%" stop-color="#9A3412" />
+    </linearGradient>
+  </defs>
+  <path d="M24 12 H88 L116 40 V104 C116 110.627 110.627 116 104 116 H24 C17.373 116 12 110.627 12 104 V24 C12 17.373 17.373 12 24 12 Z" fill="url(#sym-bg)" stroke="url(#sym-border)" stroke-width="3" />
+  <path d="M88 12 V32 C88 36.418 91.582 40 96 40 H116 Z" fill="#16464F" fill-opacity="0.75" />
+  <path d="M30 32 H78 L71 45 H44 V59 H67 L61 71 H44 V96 H30 V32 Z" fill="url(#sym-amber)" />
+  <path d="M58 48 H100 L86 63 H71 V75 H89 L77 87 H71 V96 H58 V48 Z" fill="url(#sym-bronze)" />
+  <path d="M92 51 L105 59 L92 67 V51 Z" fill="#FDE68A" />
+</svg>
