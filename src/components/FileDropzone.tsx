@@ -58,7 +58,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
           handleFiles(e.dataTransfer.files);
         }}
         onClick={() => fileInputRef.current?.click()}
-        className={`border-2 border-dashed rounded-xl p-8 sm:p-10 text-center cursor-pointer transition-colors ${
+        className={`border-2 border-dashed p-8 sm:p-10 text-center cursor-pointer transition-colors ${
           isDragging
             ? 'border-red-600 bg-red-50'
             : 'border-neutral-300 hover:border-red-500 bg-white hover:bg-red-50/30'
@@ -77,7 +77,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
         <div className="space-y-3">
           <h3 className="text-base sm:text-lg font-bold text-neutral-900">{title}</h3>
           <p className="text-xs sm:text-sm text-neutral-600">{subtitle}</p>
-          <span className="inline-block px-4 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white">
+          <span className="inline-block px-4 py-1.5 text-xs font-semibold bg-red-600 text-white">
             Select File{multiple ? 's' : ''}
           </span>
           {badgeText && <p className="text-[11px] font-medium text-red-700">{badgeText}</p>}
@@ -85,7 +85,7 @@ export const FileDropzone: React.FC<FileDropzoneProps> = ({
       </div>
 
       {externalError && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs space-y-1">
+        <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-xs space-y-1">
           <p className="font-bold">{errorTitle}</p>
           <p>{externalError}</p>
         </div>

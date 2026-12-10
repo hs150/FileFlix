@@ -128,9 +128,6 @@ export default function ConverterWorkspace() {
   return (
     <div className="space-y-10 max-w-5xl mx-auto">
       <div className="text-center space-y-3">
-        <span className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-          Universal Conversion Engine
-        </span>
         <h1 className="text-3xl sm:text-4xl font-extrabold text-neutral-900 tracking-tight">
           Convert files locally with <span className="text-red-600">zero server uploads</span>.
         </h1>
@@ -151,7 +148,7 @@ export default function ConverterWorkspace() {
       )}
 
       {errorMessage && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+        <div className="p-4 bg-red-50 border border-red-200 text-red-700 text-sm">
           <p className="font-bold">Conversion Error</p>
           <p>{errorMessage}</p>
         </div>
@@ -159,7 +156,7 @@ export default function ConverterWorkspace() {
 
       {file && detectedFormat && (
         <div className="space-y-6">
-          <div className="p-5 bg-white rounded-xl border border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="p-5 bg-white border border-neutral-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h3 className="font-bold text-neutral-900 text-base">{file.name}</h3>
               <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 mt-1">
@@ -177,20 +174,20 @@ export default function ConverterWorkspace() {
 
             <button
               onClick={handleFullReset}
-              className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white border border-neutral-300 hover:border-red-600 text-neutral-700"
+              className="px-3.5 py-1.5 text-xs font-semibold bg-white border border-neutral-300 hover:border-red-600 text-neutral-700"
             >
               Choose Another File
             </button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="p-6 bg-white rounded-xl border border-neutral-200 space-y-4">
+            <div className="p-6 bg-white border border-neutral-200 space-y-4">
               <div className="text-neutral-900 font-bold text-base border-b border-neutral-200 pb-3">
                 Select Target Format
               </div>
 
               {availableTargets.length === 0 ? (
-                <div className="p-4 rounded-xl bg-red-50 text-red-800 text-xs">
+                <div className="p-4 bg-red-50 text-red-800 text-xs">
                   No verified browser-local conversions available for {detectedFormat.name}.
                 </div>
               ) : (
@@ -202,7 +199,7 @@ export default function ConverterWorkspace() {
                       resetResults();
                       setSelectedTargetId(e.target.value);
                     }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
+                    className="w-full px-3 py-2.5 border border-neutral-300 bg-white text-sm font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
                   >
                     {availableTargets.map((target) => (
                       <option key={target.id} value={target.id}>
@@ -212,14 +209,12 @@ export default function ConverterWorkspace() {
                   </select>
 
                   {activeDef && (
-                    <div className="p-4 rounded-xl bg-red-50/40 border border-red-200 space-y-2 text-xs">
+                    <div className="p-4 bg-red-50/40 border border-red-200 space-y-2 text-xs">
                       <div className="flex items-center justify-between">
                         <span className="font-bold text-neutral-900">
                           {activeDef.inputExtension.toUpperCase()} &rarr; {activeDef.outputExtension.toUpperCase()}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full font-semibold capitalize bg-white border border-red-200 text-red-700">
-                          {activeDef.fidelity}
-                        </span>
+                        <span className="font-semibold capitalize text-red-700">{activeDef.fidelity}</span>
                       </div>
                       <p className="text-neutral-700">{activeDef.lossinessExplanation}</p>
                       {activeDef.limitations.length > 0 && (
@@ -233,7 +228,7 @@ export default function ConverterWorkspace() {
               )}
             </div>
 
-            <div className="p-6 bg-white rounded-xl border border-neutral-200 flex flex-col justify-between space-y-4">
+            <div className="p-6 bg-white border border-neutral-200 flex flex-col justify-between space-y-4">
               <div className="space-y-2.5">
                 <div className="text-neutral-900 font-bold text-base border-b border-neutral-200 pb-3">
                   Security &amp; Integrity Guarantees
@@ -248,7 +243,7 @@ export default function ConverterWorkspace() {
               <button
                 onClick={handleConvert}
                 disabled={isProcessing || !selectedTargetId}
-                className="w-full py-3 px-4 rounded-xl bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
+                className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
               >
                 {isProcessing ? processingStage || 'Processing...' : 'Execute Conversion'}
               </button>
@@ -256,15 +251,15 @@ export default function ConverterWorkspace() {
           </div>
 
           {resultOutput && resultUrl && (
-            <div className="p-6 bg-white rounded-xl border border-red-200 space-y-5">
+            <div className="p-6 bg-white border border-red-200 space-y-5">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
                 <span className="text-red-700 font-bold text-lg">Conversion Successful</span>
-                <span className="text-xs font-semibold px-3 py-1 bg-red-50 text-red-700 rounded-full border border-red-200">
+                <span className="text-xs font-semibold text-neutral-600">
                   Latency: {elapsedTimeMs}ms • 100% In-Browser
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 rounded-xl bg-neutral-50 border border-neutral-200 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 p-4 bg-neutral-50 border border-neutral-200 text-xs">
                 <div>
                   <span className="text-neutral-500 block">Input Format</span>
                   <strong className="text-neutral-900 text-sm uppercase">{detectedFormat.extension}</strong>
@@ -286,14 +281,14 @@ export default function ConverterWorkspace() {
               {resultOutput.warnings.length > 0 && (
                 <div className="space-y-1">
                   {resultOutput.warnings.map((w, i) => (
-                    <div key={i} className="p-3 bg-red-50 text-red-800 border border-red-200 rounded-xl text-xs">
+                    <div key={i} className="p-3 bg-red-50 text-red-800 border border-red-200 text-xs">
                       {w}
                     </div>
                   ))}
                 </div>
               )}
 
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-red-50/40 rounded-xl border border-red-200">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-red-50/40 border border-red-200">
                 <div className="text-sm">
                   <p className="font-bold text-neutral-900">{resultOutput.filename}</p>
                   <p className="text-xs text-neutral-600">{(resultOutput.sizeBytes / 1024).toFixed(1)} KB</p>
@@ -301,7 +296,7 @@ export default function ConverterWorkspace() {
                 <a
                   href={resultUrl}
                   download={resultOutput.filename}
-                  className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm text-center"
+                  className="w-full sm:w-auto px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-bold text-sm text-center"
                 >
                   Download Converted File
                 </a>
@@ -311,7 +306,7 @@ export default function ConverterWorkspace() {
         </div>
       )}
 
-      <div className="p-6 bg-white rounded-xl border border-neutral-200 space-y-5">
+      <div className="p-6 bg-white border border-neutral-200 space-y-5">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-b border-neutral-200 pb-4">
           <h3 className="font-bold text-neutral-900 text-base">Format Explorer &amp; Conversion Matrix</h3>
           <span className="text-xs text-neutral-500 font-medium">Single Registry of Truth</span>
@@ -323,12 +318,12 @@ export default function ConverterWorkspace() {
             placeholder="Search formats e.g. SVG, CSV, EPUB, TAR..."
             value={explorerSearch}
             onChange={(e) => setExplorerSearch(e.target.value)}
-            className="flex-1 px-3 py-2 rounded-xl border border-neutral-300 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
+            className="flex-1 px-3 py-2 border border-neutral-300 text-xs font-medium text-neutral-900 focus:outline-none focus:ring-2 focus:ring-red-600"
           />
           <select
             value={explorerCategory}
             onChange={(e) => setExplorerCategory(e.target.value as ConversionCategory | 'all')}
-            className="px-3 py-2 rounded-xl border border-neutral-300 bg-white text-xs font-semibold text-neutral-800"
+            className="px-3 py-2 border border-neutral-300 bg-white text-xs font-semibold text-neutral-800"
           >
             <option value="all">All Categories</option>
             <option value="archive">Archives</option>
@@ -359,16 +354,8 @@ export default function ConverterWorkspace() {
                   </td>
                   <td className="py-2.5 px-3 capitalize text-neutral-600">{conv.category}</td>
                   <td className="py-2.5 px-3 text-neutral-600">{conv.engineId}</td>
-                  <td className="py-2.5 px-3">
-                    <span className="inline-block px-1.5 py-0.5 rounded text-[10px] font-semibold capitalize bg-neutral-100 text-neutral-700">
-                      {conv.fidelity}
-                    </span>
-                  </td>
-                  <td className="py-2.5 px-3">
-                    <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-50 text-red-700 border border-red-200">
-                      100% Local
-                    </span>
-                  </td>
+                  <td className="py-2.5 px-3 capitalize text-neutral-700 font-medium">{conv.fidelity}</td>
+                  <td className="py-2.5 px-3 text-red-700 font-semibold">100% Local</td>
                   <td className="py-2.5 px-3 text-neutral-600 max-w-xs truncate" title={conv.lossinessExplanation}>
                     {conv.lossinessExplanation}
                   </td>

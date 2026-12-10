@@ -146,19 +146,14 @@ export const ImageStudioView: React.FC = () => {
             Resize, crop, convert, and compress images with 100% in-browser processing.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-            Zero Server Uploads
-          </span>
-          {sourceMeta && (
-            <button
-              onClick={handleReset}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300"
-            >
-              Reset / Change File
-            </button>
-          )}
-        </div>
+        {sourceMeta && (
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300 w-fit"
+          >
+            Reset / Change File
+          </button>
+        )}
       </div>
 
       {!sourceMeta && (
@@ -167,8 +162,8 @@ export const ImageStudioView: React.FC = () => {
 
       {sourceMeta && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className="lg:col-span-5 space-y-5 bg-white p-6 rounded-xl border border-neutral-200">
-            <div className="flex items-center justify-between p-3 rounded-lg bg-red-50/50 border border-red-200 text-xs">
+          <div className="lg:col-span-5 space-y-5 bg-white p-6 border border-neutral-200">
+            <div className="flex items-center justify-between p-3 bg-red-50/50 border border-red-200 text-xs">
               <span className="font-semibold text-neutral-900 truncate">{sourceMeta.name}</span>
               <span className="text-neutral-600 flex-shrink-0 ml-2">
                 {sourceMeta.width}×{sourceMeta.height} • {formatBytes(sourceMeta.sizeBytes)}
@@ -181,7 +176,7 @@ export const ImageStudioView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setResize((p) => ({ ...p, maintainAspectRatio: !p.maintainAspectRatio }))}
-                  className={`text-xs font-semibold px-2.5 py-1 rounded border ${
+                  className={`text-xs font-semibold px-2.5 py-1 border ${
                     resize.maintainAspectRatio
                       ? 'bg-red-50 text-red-700 border-red-200'
                       : 'bg-white text-neutral-600 border-neutral-300'
@@ -201,7 +196,7 @@ export const ImageStudioView: React.FC = () => {
                     max="10000"
                     value={resize.width || ''}
                     onChange={(e) => handleWidthChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-2 border border-neutral-300 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
                   />
                 </label>
                 <label className="block">
@@ -212,7 +207,7 @@ export const ImageStudioView: React.FC = () => {
                     max="10000"
                     value={resize.height || ''}
                     onChange={(e) => handleHeightChange(parseInt(e.target.value) || 0)}
-                    className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-2 border border-neutral-300 text-sm focus:ring-2 focus:ring-red-600 focus:outline-none"
                   />
                 </label>
               </div>
@@ -224,7 +219,7 @@ export const ImageStudioView: React.FC = () => {
                     key={factor}
                     type="button"
                     onClick={() => applyScalePreset(factor)}
-                    className="px-2 py-1 text-xs font-medium bg-neutral-100 hover:bg-red-50 hover:text-red-700 text-neutral-800 rounded"
+                    className="px-2 py-1 text-xs font-medium bg-neutral-100 hover:bg-red-50 hover:text-red-700 text-neutral-800"
                   >
                     {factor * 100}%
                   </button>
@@ -249,7 +244,7 @@ export const ImageStudioView: React.FC = () => {
               </div>
 
               {crop.enabled && (
-                <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 grid grid-cols-2 gap-2 text-xs">
+                <div className="p-3 bg-neutral-50 border border-neutral-200 grid grid-cols-2 gap-2 text-xs">
                   {([
                     ['X Offset', 'x', 0],
                     ['Y Offset', 'y', 0],
@@ -265,7 +260,7 @@ export const ImageStudioView: React.FC = () => {
                         onChange={(e) =>
                           setCrop((p) => ({ ...p, [key]: parseInt(e.target.value) || minVal }))
                         }
-                        className="w-full px-2 py-1.5 border border-neutral-300 rounded bg-white text-sm"
+                        className="w-full px-2 py-1.5 border border-neutral-300 bg-white text-sm"
                       />
                     </label>
                   ))}
@@ -284,7 +279,7 @@ export const ImageStudioView: React.FC = () => {
                   onChange={(e) =>
                     setCompression((p) => ({ ...p, format: e.target.value as SupportedOutputFormat }))
                   }
-                  className="w-full px-3 py-2 border border-neutral-300 rounded-lg text-sm bg-white font-medium focus:ring-2 focus:ring-red-600 focus:outline-none"
+                  className="w-full px-3 py-2 border border-neutral-300 text-sm bg-white font-medium focus:ring-2 focus:ring-red-600 focus:outline-none"
                 >
                   <option value="image/jpeg">JPEG (.jpg) — Best for photos &amp; small size</option>
                   <option value="image/webp">WebP (.webp) — Modern, superior compression</option>
@@ -316,7 +311,7 @@ export const ImageStudioView: React.FC = () => {
                 </div>
               )}
 
-              <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200 space-y-2">
+              <div className="p-3 bg-neutral-50 border border-neutral-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-neutral-700">Target Max File Size (Optional)</span>
                   {compression.targetSizeKb && (
@@ -339,7 +334,7 @@ export const ImageStudioView: React.FC = () => {
                     onChange={(e) =>
                       setCompression((p) => ({ ...p, targetSizeKb: parseInt(e.target.value) || null }))
                     }
-                    className="w-full px-3 py-1.5 border border-neutral-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-red-600 focus:outline-none"
+                    className="w-full px-3 py-1.5 border border-neutral-300 text-sm bg-white focus:ring-2 focus:ring-red-600 focus:outline-none"
                   />
                   <span className="text-xs font-semibold text-neutral-500">KB</span>
                 </div>
@@ -365,7 +360,7 @@ export const ImageStudioView: React.FC = () => {
               type="button"
               disabled={processingState.status === 'processing'}
               onClick={handleProcess}
-              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white rounded-xl font-bold text-sm transition-colors"
+              className="w-full py-3 px-4 bg-red-600 hover:bg-red-700 disabled:bg-red-300 text-white font-bold text-sm transition-colors"
             >
               {processingState.status === 'processing'
                 ? 'Processing in Browser...'
@@ -376,18 +371,18 @@ export const ImageStudioView: React.FC = () => {
               <p className="text-xs text-center text-neutral-500">{processingState.progressMessage}</p>
             )}
             {processingState.error && (
-              <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+              <div className="p-3 bg-red-50 border border-red-200 text-xs text-red-700">
                 {processingState.error}
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-7 bg-white p-6 rounded-xl border border-neutral-200 space-y-5">
+          <div className="lg:col-span-7 bg-white p-6 border border-neutral-200 space-y-5">
             <h2 className="text-lg font-bold text-neutral-900">
               {result ? 'Result & Comparison' : 'Original Preview'}
             </h2>
 
-            <div className="rounded-xl border border-neutral-200 overflow-hidden bg-neutral-50 flex items-center justify-center min-h-[300px] max-h-[460px]">
+            <div className="border border-neutral-200 overflow-hidden bg-neutral-50 flex items-center justify-center min-h-[300px] max-h-[460px]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={result ? result.url : sourceMeta.objectUrl}
@@ -399,17 +394,17 @@ export const ImageStudioView: React.FC = () => {
             {result && (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                  <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200">
+                  <div className="p-3 bg-neutral-50 border border-neutral-200">
                     <span className="text-neutral-500 block">Original Size</span>
                     <span className="text-sm font-bold text-neutral-900">{formatBytes(sourceMeta.sizeBytes)}</span>
                     <span className="text-[11px] text-neutral-500 block">{sourceMeta.width}×{sourceMeta.height} px</span>
                   </div>
-                  <div className="p-3 bg-red-50/60 rounded-lg border border-red-200">
+                  <div className="p-3 bg-red-50/60 border border-red-200">
                     <span className="text-red-700 block">Transformed Size</span>
                     <span className="text-sm font-bold text-red-700">{formatBytes(result.sizeBytes)}</span>
                     <span className="text-[11px] text-red-600 block">{result.width}×{result.height} px</span>
                   </div>
-                  <div className="p-3 bg-white rounded-lg border border-neutral-200 col-span-2 sm:col-span-1">
+                  <div className="p-3 bg-white border border-neutral-200 col-span-2 sm:col-span-1">
                     <span className="text-neutral-500 block">Size Difference</span>
                     {(() => {
                       const c = calculatePercentageChange(sourceMeta.sizeBytes, result.sizeBytes);
@@ -424,7 +419,7 @@ export const ImageStudioView: React.FC = () => {
                 </div>
 
                 {result.targetSizeAchieved !== undefined && (
-                  <div className="p-3 rounded-lg border border-red-200 bg-red-50/40 text-xs text-neutral-800 space-y-0.5">
+                  <div className="p-3 border border-red-200 bg-red-50/40 text-xs text-neutral-800 space-y-0.5">
                     <span className="font-bold text-red-700">
                       {result.targetSizeAchieved ? 'Target Size Met' : 'Target Size Note'}
                     </span>
@@ -435,7 +430,7 @@ export const ImageStudioView: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleDownload}
-                  className="w-full py-3.5 px-6 bg-red-600 hover:bg-red-700 text-white rounded-xl font-bold text-sm transition-colors"
+                  className="w-full py-3.5 px-6 bg-red-600 hover:bg-red-700 text-white font-bold text-sm transition-colors"
                 >
                   Download Processed Image
                 </button>

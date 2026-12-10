@@ -96,7 +96,7 @@ export const PDFPageThumbnail: React.FC<PDFPageThumbnailProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`relative flex items-center justify-center bg-white rounded overflow-hidden ${className}`}
+      className={`relative flex items-center justify-center bg-white overflow-hidden ${className}`}
       style={{
         width: isEffectivelyLandscape ? '140px' : '105px',
         height: isEffectivelyLandscape ? '105px' : '140px',

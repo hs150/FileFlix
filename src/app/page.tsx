@@ -1,39 +1,28 @@
 import Link from "next/link";
 
-const TOOLS = [
-  {
-    href: "/convert-files",
-    title: "Convert Files",
-    badge: "Hub Live",
-    description: "Transform JPEG, PNG, WebP, SVG, archives, spreadsheets, eBooks, and PDFs locally inside your browser.",
-    cta: "Open File Converter",
-  },
+const SPECIALIZED_STUDIOS = [
   {
     href: "/application-studio",
     title: "Application Studio",
-    badge: "Live",
-    description: "Prepare photos and signatures for U.S. Visas, Passports, UPSC, and SSC applications with exact pixel and KB validation.",
+    description: "Prepare photos and signatures for U.S. Visas, Passports, UPSC, and SSC applications with exact pixel and KB checks.",
     cta: "Open Application Studio",
   },
   {
     href: "/image-studio",
     title: "Image Studio",
-    badge: "Live",
-    description: "Resize, crop, and compress JPEG, PNG, and WebP images. Set exact dimensions, aspect ratio, or target file size (KB).",
+    description: "Resize, crop, and compress JPEG, PNG, and WebP images inside a Web Worker with target KB search.",
     cta: "Open Image Studio",
   },
   {
     href: "/pdf-studio",
     title: "PDF Studio",
-    badge: "Live",
-    description: "Merge multiple PDFs, view page thumbnails, split pages, extract subsets, reorder, and rotate pages locally.",
+    description: "Merge multiple PDFs, preview page thumbnails, rotate pages, reorder sequences, and extract page subsets locally.",
     cta: "Open PDF Studio",
   },
   {
     href: "/extract-text",
     title: "Text Extraction",
-    badge: "Live",
-    description: "Extract text from digital PDFs page-by-page. Differentiates text-based from scanned PDFs honestly with direct export.",
+    description: "Extract digital text from PDFs page-by-page, detect scanned pages that need OCR, and export to .txt.",
     cta: "Open Text Extraction",
   },
 ];
@@ -41,58 +30,92 @@ const TOOLS = [
 export default function HomePage() {
   return (
     <div className="space-y-12">
-      <section className="text-center max-w-3xl mx-auto space-y-4 pt-4">
-        <div className="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-          Local-First &amp; Client-Side File Engine
-        </div>
-        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-neutral-900">
+      {/* Left-aligned opening block with one primary button (8px radius) and one text link */}
+      <section className="text-left max-w-3xl space-y-5 pt-4">
+        <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-neutral-900">
           Fix, convert, and compress files with <span className="text-red-600">zero upload privacy</span>.
         </h1>
         <p className="text-base sm:text-lg text-neutral-600 leading-relaxed">
-          Solve immediate file requirements without accounts, paywalls, or sending your files to a server.
-          Everything runs entirely inside your browser sandbox.
+          Solve file tasks without accounts, paywalls, or remote uploads. Everything executes directly in your browser sandbox.
         </p>
-      </section>
-
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        {TOOLS.map((tool) => (
+        <div className="flex flex-wrap items-center gap-6 pt-1">
           <Link
-            key={tool.href}
-            href={tool.href}
-            className="group block p-6 bg-white rounded-xl border border-neutral-200 hover:border-red-600 transition-colors"
+            href="/convert-files"
+            className="inline-block px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white text-sm font-bold rounded-[8px] transition-colors"
           >
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-neutral-900 group-hover:text-red-600 transition-colors">
-                {tool.title}
-              </h2>
-              <span className="px-2 py-0.5 text-xs font-semibold rounded bg-red-50 text-red-700 border border-red-200">
-                {tool.badge}
-              </span>
-            </div>
-            <p className="text-sm text-neutral-600 mb-4 leading-relaxed">{tool.description}</p>
-            <div className="text-xs text-red-600 font-semibold">{tool.cta} &rarr;</div>
+            Convert Files
           </Link>
-        ))}
+          <Link
+            href="/pdf-studio"
+            className="text-sm font-semibold text-neutral-900 hover:text-red-600 underline underline-offset-4 transition-colors"
+          >
+            Open PDF Studio &rarr;
+          </Link>
+        </div>
       </section>
 
-      <section className="bg-red-50/40 border border-red-200 rounded-xl p-6 sm:p-8">
-        <h3 className="text-xs font-bold uppercase tracking-wider text-red-700 mb-5">
-          Architectural Transparency &amp; Guarantees
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-xs text-neutral-600 leading-relaxed">
-          <div className="space-y-1.5">
-            <div className="font-bold text-neutral-900 text-sm">100% In-Browser</div>
-            <p>Files are processed on your device via Canvas, Web Workers, and WebAssembly. Zero remote uploads.</p>
-          </div>
-          <div className="space-y-1.5">
-            <div className="font-bold text-neutral-900 text-sm">Instant &amp; Direct</div>
-            <p>No daily conversion quotas, artificial delays, or email gates. Your machine executes at full speed.</p>
-          </div>
-          <div className="space-y-1.5">
-            <div className="font-bold text-neutral-900 text-sm">Content-Validated</div>
-            <p>Magic-byte header inspection verifies authentic file signatures, protecting against spoofed extensions.</p>
-          </div>
+      {/* Primary wide block for Universal Conversion Engine (0px radius) */}
+      <section className="border border-neutral-200 border-l-4 border-l-red-600 bg-white p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="space-y-1.5 max-w-2xl">
+          <h2 className="text-lg font-bold text-neutral-900">Universal Conversion Hub</h2>
+          <p className="text-sm text-neutral-600 leading-relaxed">
+            Convert ZIP, TAR, GZIP, CSV, TSV, JSON, YAML, XML, XLSX, SVG, ICO, EPUB, CBZ, JPEG, PNG, WebP, and PDF using content-verified local adapters.
+          </p>
         </div>
+        <Link
+          href="/convert-files"
+          className="text-sm font-bold text-red-600 hover:underline whitespace-nowrap"
+        >
+          Launch Converter &rarr;
+        </Link>
+      </section>
+
+      {/* Plain divided list for specialized studios (no repeated card boxes) */}
+      <section className="space-y-3">
+        <h2 className="text-xs font-bold uppercase tracking-wider text-neutral-500">
+          Specialized Studios
+        </h2>
+        <ul className="divide-y divide-neutral-200 border-t border-b border-neutral-200 bg-white">
+          {SPECIALIZED_STUDIOS.map((studio) => (
+            <li key={studio.href}>
+              <Link
+                href={studio.href}
+                className="group flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-4 px-2 hover:bg-red-50/40 transition-colors"
+              >
+                <div className="space-y-0.5 max-w-2xl">
+                  <span className="text-base font-bold text-neutral-900 group-hover:text-red-600 transition-colors block">
+                    {studio.title}
+                  </span>
+                  <span className="text-sm text-neutral-600 block">{studio.description}</span>
+                </div>
+                <span className="text-xs font-semibold text-red-600 whitespace-nowrap">
+                  {studio.cta} &rarr;
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Plain specification list for architecture guarantees (0px radius) */}
+      <section className="bg-red-50/30 border-t border-b border-red-200 py-6 px-4">
+        <h3 className="text-xs font-bold uppercase tracking-wider text-red-700 mb-4">
+          Architectural Guarantees
+        </h3>
+        <dl className="divide-y divide-red-200/70 text-xs text-neutral-700">
+          <div className="py-2.5 flex flex-col sm:flex-row sm:gap-6">
+            <dt className="font-bold text-neutral-900 sm:w-44 shrink-0">100% In-Browser</dt>
+            <dd>Files execute on your device via Canvas, Web Workers, and WebAssembly with zero remote uploads.</dd>
+          </div>
+          <div className="py-2.5 flex flex-col sm:flex-row sm:gap-6">
+            <dt className="font-bold text-neutral-900 sm:w-44 shrink-0">Direct Execution</dt>
+            <dd>No accounts, daily quotas, or server queues. Processing runs at your hardware speed.</dd>
+          </div>
+          <div className="py-2.5 flex flex-col sm:flex-row sm:gap-6">
+            <dt className="font-bold text-neutral-900 sm:w-44 shrink-0">Content-Validated</dt>
+            <dd>Magic-byte header inspection verifies authentic file signatures before processing.</dd>
+          </div>
+        </dl>
       </section>
     </div>
   );

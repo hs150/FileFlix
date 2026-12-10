@@ -77,19 +77,14 @@ export const TextExtractionView: React.FC = () => {
             Extract text from digital PDFs page-by-page with 100% in-browser processing.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200">
-            Zero Server Uploads
-          </span>
-          {file && (
-            <button
-              onClick={handleReset}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300"
-            >
-              Reset Document
-            </button>
-          )}
-        </div>
+        {file && (
+          <button
+            onClick={handleReset}
+            className="px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-red-600 bg-white border border-neutral-300 w-fit"
+          >
+            Reset Document
+          </button>
+        )}
       </div>
 
       {!file && (
@@ -105,7 +100,7 @@ export const TextExtractionView: React.FC = () => {
       )}
 
       {isProcessing && (
-        <div className="p-8 text-center bg-white rounded-xl border border-neutral-200 space-y-2 max-w-xl mx-auto">
+        <div className="p-8 text-center bg-white border border-neutral-200 space-y-2 max-w-xl mx-auto">
           <h3 className="text-base font-bold text-neutral-900">Extracting text in your browser...</h3>
           {progress && (
             <p className="text-xs text-neutral-600 font-medium">
@@ -116,7 +111,7 @@ export const TextExtractionView: React.FC = () => {
       )}
 
       {error && (
-        <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700 max-w-2xl mx-auto">
+        <div className="p-4 bg-red-50 border border-red-200 text-sm text-red-700 max-w-2xl mx-auto">
           {error}
         </div>
       )}
@@ -130,7 +125,7 @@ export const TextExtractionView: React.FC = () => {
               ['Total Words', result.summary.totalWords],
               ['Processing Time', `${result.processingTimeMs} ms`],
             ].map(([label, val]) => (
-              <div key={String(label)} className="bg-white p-4 rounded-xl border border-neutral-200">
+              <div key={String(label)} className="bg-white p-4 border border-neutral-200">
                 <span className="text-xs text-neutral-500 font-medium block">{label}</span>
                 <span className="text-xl font-bold text-neutral-900">{val}</span>
               </div>
@@ -138,7 +133,7 @@ export const TextExtractionView: React.FC = () => {
           </div>
 
           {result.summary.requiresOCR && (
-            <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 space-y-1">
+            <div className="p-4 bg-red-50 border border-red-200 text-xs text-red-800 space-y-1">
               <span className="font-bold">Scanned / Image-Based Pages Detected</span>
               <p>{result.summary.explanation}</p>
               <p className="text-[11px] text-red-700">
@@ -147,21 +142,21 @@ export const TextExtractionView: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-white rounded-xl border border-neutral-200 overflow-hidden">
+          <div className="bg-white border border-neutral-200 overflow-hidden">
             <div className="p-4 sm:p-5 border-b border-neutral-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-neutral-50">
               <span className="font-bold text-neutral-900 text-sm truncate">{result.filename}</span>
               <div className="flex items-center gap-2 flex-wrap">
                 <button
                   type="button"
                   onClick={handleCopyAll}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white border border-neutral-300 text-neutral-800 hover:border-red-600"
+                  className="px-3 py-1.5 text-xs font-semibold bg-white border border-neutral-300 text-neutral-800 hover:border-red-600"
                 >
                   {copied ? 'Copied Full Text' : 'Copy All Text'}
                 </button>
                 <button
                   type="button"
                   onClick={handleDownloadTxt}
-                  className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
+                  className="px-3 py-1.5 text-xs font-semibold bg-red-600 text-white hover:bg-red-700"
                 >
                   Download .TXT
                 </button>
@@ -174,7 +169,7 @@ export const TextExtractionView: React.FC = () => {
                 <button
                   key={p.pageNumber}
                   onClick={() => setActivePage(p.pageNumber)}
-                  className={`px-3 py-1 rounded font-bold transition-colors ${
+                  className={`px-3 py-1 font-bold transition-colors ${
                     activePage === p.pageNumber
                       ? 'bg-red-600 text-white'
                       : 'text-neutral-700 hover:bg-red-50 hover:text-red-700'
@@ -193,7 +188,7 @@ export const TextExtractionView: React.FC = () => {
 
                 if (page.isImageOnlyOrEmpty) {
                   return (
-                    <div className="p-8 text-center space-y-2 bg-neutral-50 rounded-xl border border-dashed border-neutral-300">
+                    <div className="p-8 text-center space-y-2 bg-neutral-50 border border-dashed border-neutral-300">
                       <p className="text-sm font-semibold text-neutral-800">
                         No extractable text on Page {page.pageNumber}
                       </p>
@@ -212,7 +207,7 @@ export const TextExtractionView: React.FC = () => {
                         {page.wordCount} words • {page.characterCount} characters
                       </span>
                     </div>
-                    <pre className="p-4 bg-neutral-50 rounded-xl text-neutral-900 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed overflow-x-auto border border-neutral-200">
+                    <pre className="p-4 bg-neutral-50 text-neutral-900 font-mono text-xs sm:text-sm whitespace-pre-wrap leading-relaxed overflow-x-auto border border-neutral-200">
                       {page.text}
                     </pre>
                   </div>
